@@ -530,10 +530,10 @@ html[data-theme=light]{color-scheme:light;--bg:#f5f7f2;--section:#edf2eb;--panel
 
 @media screen and (any-hover: hover) and (any-pointer: fine) and (forced-colors: none) {
   html {
-    cursor: url("assets/cursor-arrow.png?v=95c78979cde6") 1 1, default;
+    cursor: url("assets/cursor-arrow.png?v=33c5216e97bc") 1 1, default;
   }
   a[href], button:enabled, details > summary:first-of-type, .settings-panel label, .settings-panel input {
-    cursor: url("assets/cursor-hand.png?v=d25f0061e2dd") 7 1, pointer;
+    cursor: url("assets/cursor-hand.png?v=b7185f21b79b") 8 2, pointer;
   }
   :where(textarea, input:not([type]), input[type="text"], [contenteditable="true"]) {
     cursor: text;
