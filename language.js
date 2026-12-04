@@ -308,8 +308,6 @@ const portfolioLanguage = (() => {
     "無限進步": "Keep improving",
     "GitHub 开源项目": "Open-source projects on GitHub",
     "返回顶部": "Back to top",
-    "设置 / Settings": "Settings",
-    "显示语言 / Language": "Language",
     "关闭导航": "Close navigation",
     "切换至深色模式": "Switch to dark mode",
     "已接收模拟申请": "Demo application received",
@@ -327,10 +325,8 @@ const portfolioLanguage = (() => {
 
   const preferenceKey = "sen-portfolio-language";
   const root = document.documentElement;
-  const settings = document.querySelector(".language-settings");
-  const trigger = document.getElementById("settings-btn");
-  const panel = document.getElementById("settings-panel");
-  const choices = Array.from(panel.querySelectorAll("input[name='language']"));
+  const languageButton = document.getElementById("language-btn");
+  const languageCode = languageButton.querySelector("span");
 
   function text(original) {
     return root.lang === "en" && Object.hasOwn(english, original) ? english[original] : original;
@@ -362,7 +358,12 @@ const portfolioLanguage = (() => {
     for (const item of copy) item.node.data = root.lang === "en" ? item.translation : item.original;
     for (const { element, name, original } of attributes) element.setAttribute(name, text(original));
     for (const element of traditionalChinese) element.lang = root.lang === "en" ? "en" : "zh-Hant";
-    for (const choice of choices) choice.checked = choice.value === root.lang;
+    const showChinese = root.lang === "en";
+    const label = showChinese ? "Switch to Chinese" : "切换至英文";
+    languageCode.textContent = showChinese ? "中" : "EN";
+    languageCode.lang = showChinese ? "zh-CN" : "en";
+    languageButton.setAttribute("aria-label", label);
+    languageButton.title = label;
     document.dispatchEvent(new Event("portfolio:languagechange"));
   }
 
@@ -375,36 +376,12 @@ const portfolioLanguage = (() => {
     catch { return; } // The selection still applies when browser storage is unavailable.
   }
 
-  function closeSettings(returnFocus = false) {
-    panel.hidden = true;
-    trigger.setAttribute("aria-expanded", "false");
-    if (returnFocus) trigger.focus();
-  }
-
-  trigger.addEventListener("click", () => {
-    if (!panel.hidden) return closeSettings();
-    const navigation = document.getElementById("menu-btn");
-    if (navigation.getAttribute("aria-expanded") === "true") navigation.click();
-    panel.hidden = false;
-    trigger.setAttribute("aria-expanded", "true");
-    panel.querySelector("input:checked").focus({ preventScroll: true });
-  });
-  panel.addEventListener("change", event => {
-    if (!choices.includes(event.target)) return;
-    applyLanguage(event.target.value);
+  languageButton.addEventListener("click", () => {
+    applyLanguage(root.lang === "en" ? "zh-CN" : "en");
     saveLanguage(root.lang);
-  });
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && !panel.hidden) closeSettings(true);
-  });
-  document.addEventListener("pointerdown", event => {
-    if (!panel.hidden && !settings.contains(event.target)) closeSettings();
-  });
-  settings.addEventListener("focusout", event => {
-    if (event.relatedTarget && !settings.contains(event.relatedTarget)) closeSettings();
   });
 
   applyLanguage(savedLanguage());
-  settings.hidden = false;
+  languageButton.hidden = false;
   return { text };
 })();
