@@ -532,10 +532,40 @@ html[data-theme=light]{color-scheme:light;--bg:#f5f7f2;--section:#edf2eb;--panel
   html {
     cursor: url("assets/cursor-arrow.png?v=9bc4f91c225f") 3 2, default;
   }
-  a[href], button:enabled, details > summary:first-of-type {
+  a[href], button:enabled, details > summary:first-of-type, .settings-panel label, .settings-panel input {
     cursor: url("assets/cursor-hand.png?v=6c121d260095") 8 2, pointer;
   }
   :where(textarea, input:not([type]), input[type="text"], [contenteditable="true"]) {
     cursor: text;
   }
 }
+
+.nav-actions { position: relative; }
+.language-settings { display: flex; align-items: center; }
+.language-settings[hidden], .settings-panel[hidden] { display: none; }
+.settings-panel {
+  position: absolute; right: 0; top: calc(100% + 10px); z-index: 1;
+  width: 204px; min-width: 0; margin: 0; padding: 8px;
+  background: var(--panel); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 10px; box-shadow: var(--shadow);
+}
+.settings-legend {
+  position: absolute; width: 1px; height: 1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.settings-heading { padding: 4px 9px 7px; color: var(--muted); font-size: 13px; }
+.settings-panel label {
+  display: flex; align-items: center; gap: 10px; min-height: 40px;
+  padding: 6px 9px; border-radius: 6px; font-size: 15px;
+}
+.settings-panel label:has(:checked) { color: var(--accent); background: var(--soft); }
+.settings-panel label:hover { background: var(--panel2); }
+.settings-panel label:focus-within { outline: 2px solid var(--accent); outline-offset: -2px; }
+.settings-panel input { margin: 0; accent-color: var(--accent); }
+#settings-btn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+html:lang(en) .hero-name .latin-name { display: none; }
+html:lang(en) .hero-name h1 { font-size: clamp(3.5rem, 7vw, 6rem); }
+html:lang(en) .edu-degree, html:lang(en) .finance-step > span { white-space: normal; }
+html:lang(en) .finance-step { text-align: center; }
+html:lang(en) .skill-label { white-space: normal; text-align: right; }
+html:lang(en) .edu-tags li { overflow-wrap: anywhere; }

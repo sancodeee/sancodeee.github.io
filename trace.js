@@ -101,9 +101,17 @@
       }
       if (active === lastStage) return;
       lastStage = active;
-      message.textContent = active[1];
+      message.textContent = portfolioLanguage.text(active[1]);
       for (const node of nodes) node.classList.toggle("current", node.dataset.node === active[2]);
     }
+
+    document.addEventListener("portfolio:languagechange", () => {
+      if (lastStage) {
+        lastStage = null;
+        updateStage();
+      }
+      measure();
+    });
 
     function tick() {
       const now = performance.now();
