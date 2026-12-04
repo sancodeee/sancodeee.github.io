@@ -306,7 +306,7 @@ const portfolioLanguage = (() => {
     "省部共建高校": "Jointly supported by provincial and national authorities",
     "省“双一流”创建工程高校": "Provincial Double First-Class development initiative",
     "無限進步": "Keep improving",
-    "GitHub 开源项目": "Open-source projects on GitHub",
+    "我的 GitHub 仓库": "My GitHub repositories",
     "返回顶部": "Back to top",
     "关闭导航": "Close navigation",
     "切换至深色模式": "Switch to dark mode",
