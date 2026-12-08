@@ -3,7 +3,8 @@ const portfolioLanguage = (() => {
   const english = {
     "开源贡献": "Open-source contributions",
     "GitHub 主页": "GitHub profile",
-    "开源": "Open source",
+    "贡献介绍": "Contribution overview",
+    "工具、插件与社区协作": "Tools, plugins & community work",
     "查看开源贡献": "Explore open-source work",
     "王森的开发工具、Obsidian 插件与开源社区协作记录。": "Developer tools, Obsidian plugins, and open-source collaborations by Sen Wang.",
     "开源贡献 · 王森 SEN": "Open-source contributions · Sen Wang",
