@@ -1,15 +1,35 @@
 "use strict";
 const menu = document.getElementById("menu-btn");
 const nav = document.getElementById("site-nav");
-const navLinks = [...nav.querySelectorAll("a")];
-const sections = navLinks.map(link => document.querySelector(link.hash)).filter(Boolean);
+const navLinks = [...nav.querySelectorAll('a[href^="#"]')];
+const sections = navLinks.map(link => document.getElementById(link.hash.slice(1))).filter(Boolean);
+const sourceMenu = document.querySelector(".source-menu");
+
+function closeSourceMenu() {
+  sourceMenu.open = false;
+}
+document.addEventListener("click", event => {
+  if (!sourceMenu.contains(event.target) || event.target.closest("a")) closeSourceMenu();
+});
+sourceMenu.addEventListener("focusout", event => {
+  if (event.relatedTarget && !sourceMenu.contains(event.relatedTarget)) closeSourceMenu();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && sourceMenu.open) {
+    closeSourceMenu();
+    sourceMenu.querySelector("summary").focus();
+  }
+});
 function setMenu(open) {
   menu.setAttribute("aria-expanded", String(open));
   menu.setAttribute("aria-label", portfolioLanguage.text(open ? "关闭导航" : "打开导航"));
   nav.classList.toggle("open", open);
 }
 menu.addEventListener("click", () => setMenu(menu.getAttribute("aria-expanded") !== "true"));
-navLinks.forEach(link => link.addEventListener("click", () => setMenu(false)));
+nav.addEventListener("click", event => {
+  if (event.target.closest("a")) setMenu(false);
+});
+window.matchMedia("(max-width: 880px)").addEventListener("change", closeSourceMenu);
 document.addEventListener("keydown", event => { if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") { setMenu(false); menu.focus(); } });
 window.addEventListener("resize", () => {
   if (window.innerWidth > 880) setMenu(false);
