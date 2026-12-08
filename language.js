@@ -422,12 +422,50 @@ const portfolioLanguage = (() => {
     catch { return; } // The selection still applies when browser storage is unavailable.
   }
 
-  languageButton.addEventListener("click", () => {
-    applyLanguage(root.lang === "en" ? "zh-CN" : "en");
-    saveLanguage(root.lang);
-  });
-
   applyLanguage(savedLanguage());
+  let requestedLanguage = root.lang;
+  const header = document.querySelector(".site-header");
+  const readingBlocks = document.querySelectorAll("main :is(h1, h2, h3, h4, p, li, summary), .site-footer");
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  function applyRequestedLanguage() {
+    // A second activation may arrive before the browser takes its first snapshot.
+    if (root.lang === requestedLanguage) return;
+    const atBottom = window.scrollY > 0 && window.scrollY + root.clientHeight >= root.scrollHeight - 1;
+    let anchor;
+    let oldTop;
+    if (window.scrollY > 0 && !atBottom) {
+      const readingLine = header.getBoundingClientRect().bottom + 16;
+      for (const block of readingBlocks) {
+        const rect = block.getBoundingClientRect();
+        if (rect.height && rect.bottom > readingLine && rect.top < root.clientHeight) {
+          anchor = block;
+          oldTop = rect.top;
+          break;
+        }
+      }
+    }
+
+    applyLanguage(requestedLanguage);
+    if (atBottom) {
+      window.scrollTo({ top: root.scrollHeight, behavior: "instant" });
+    } else if (anchor) {
+      window.scrollBy({ top: anchor.getBoundingClientRect().top - oldTop, behavior: "instant" });
+    }
+  }
+
+  languageButton.addEventListener("click", () => {
+    requestedLanguage = requestedLanguage === "en" ? "zh-CN" : "en";
+    saveLanguage(requestedLanguage);
+    if (!reduceMotion.matches && document.startViewTransition) {
+      document.startViewTransition(applyRequestedLanguage);
+      return;
+    }
+    applyRequestedLanguage();
+    if (!reduceMotion.matches) {
+      document.body.animate?.([{ opacity: .72 }, { opacity: 1 }], { duration: 170, easing: "ease-out" });
+    }
+  });
   languageButton.hidden = false;
   return { text };
 })();

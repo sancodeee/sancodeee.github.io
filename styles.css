@@ -553,6 +553,19 @@ html[data-theme=light]{color-scheme:light;--bg:#f5f7f2;--section:#edf2eb;--panel
 
 .language-btn { font-size: 13px; font-weight: 650; line-height: 1; }
 .language-btn[hidden] { display: none; }
+/* Crossfade the visible page after the translation and scroll correction land together. */
+::view-transition { pointer-events: none; }
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 210ms;
+  animation-timing-function: cubic-bezier(.35,0,.25,1);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) {
+    animation-duration: 0s;
+  }
+}
 html:lang(en) .hero-name .latin-name { display: none; }
 html:lang(en) .hero-name h1 { font-size: clamp(3.5rem, 7vw, 6rem); }
 html:lang(en) .edu-degree, html:lang(en) .finance-step > span { white-space: normal; }
