@@ -582,7 +582,7 @@ html[data-theme=light]{color-scheme:light;--bg:#f5f7f2;--section:#edf2eb;--panel
   view-transition-name: language-caret;
   pointer-events: none;
 }
-.language-view-sweep { --language-motion: 300ms cubic-bezier(.3, .1, .3, 1) both; }
+.language-view-sweep { --language-motion: 450ms cubic-bezier(.3, .1, .3, 1) both; }
 .language-view-sweep::view-transition { pointer-events: none; }
 .language-view-sweep::view-transition-group(root),
 .language-view-sweep::view-transition-old(root),

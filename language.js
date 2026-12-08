@@ -482,7 +482,7 @@ const portfolioLanguage = (() => {
     document.body.append(overlay);
     heading.classList.add("language-sweep-target");
 
-    const timing = { duration: 300, easing: "cubic-bezier(.3, .1, .3, 1)", fill: "both" };
+    const timing = { duration: 450, easing: "cubic-bezier(.3, .1, .3, 1)", fill: "both" };
     const viewportWidth = overlay.getBoundingClientRect().width;
     const oldText = layers[0].animate([
       { clipPath: `inset(0 0 0 ${start}px)` },
