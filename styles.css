@@ -243,12 +243,8 @@ html[data-theme=light]{color-scheme:light;--bg:#f5f7f2;--section:#edf2eb;--panel
     animation: accent-draw 420ms cubic-bezier(.2,.75,.25,1) backwards;
   }
 
-  .button:active, .nav-github:active, .theme-btn:active, .menu-btn:active {
+  .button:active {
     transform: translateY(1px) scale(.98);
-  }
-
-  .nav-github, .theme-btn, .menu-btn {
-    transition: color 160ms, border-color 160ms, transform 140ms;
   }
 
   /* Keep the native disclosure and keyboard interaction across browsers. */
@@ -579,35 +575,58 @@ html:lang(en) .edu-tags li { overflow-wrap: anywhere; }
   content: "";
   width: 6px;
   height: 6px;
-  margin: -3px 2px 0 3px;
+  margin-inline: 3px 2px;
   border: solid currentColor;
   border-width: 0 1.5px 1.5px 0;
-  transform: rotate(45deg);
+  transform: translateY(-2px) rotate(45deg);
 }
-.source-menu[open] summary::after { transform: rotate(225deg); margin-top: 4px; }
+.source-menu[open] summary::after { transform: translateY(2px) rotate(225deg); }
 .source-menu:is([open], .current) summary {
   color: var(--accent);
   border-color: var(--soft-line);
   background: var(--soft);
 }
+@media (hover: hover) and (pointer: fine) {
+  .site-header :is(button, summary):hover {
+    --header-lift: -2px;
+    color: var(--accent);
+    border-color: var(--accent);
+    background-color: var(--soft);
+  }
+}
+.site-header :is(button, summary):is(:focus-visible, :active) {
+  color: var(--accent);
+  border-color: var(--accent);
+  background-color: var(--soft);
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .site-header :is(button, summary) {
+    transform: translateY(var(--header-lift, 0px));
+    transition: transform 170ms cubic-bezier(.2,.8,.25,1), color 150ms,
+                border-color 150ms, background-color 150ms;
+  }
+  .site-header :is(button, summary):active {
+    transform: translateY(1px);
+    scale: .95;
+    transition-duration: 55ms;
+  }
+}
 .source-dropdown {
   position: absolute;
-  inset: calc(100% + 8px) 0 auto auto;
-  width: max-content;
-  min-width: 9rem;
+  inset: calc(100% + 8px) 0 auto;
   padding: 4px;
   border: 1px solid var(--line);
   border-radius: 9px;
   background: var(--panel);
   box-shadow: 0 8px 22px #0003;
-  transform-origin: top right;
+  transform-origin: top center;
 }
 .source-dropdown a {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 7px;
   min-height: 36px;
-  padding: 6px 10px;
+  padding: 6px 7px;
   border-radius: 5px;
   color: var(--ink);
   font-size: .875rem;
@@ -617,15 +636,27 @@ html:lang(en) .edu-tags li { overflow-wrap: anywhere; }
 }
 .source-dropdown a + a { margin-top: 2px; }
 .source-dropdown a:is(:hover, :focus-visible) { background: var(--panel2); }
+.source-dropdown a:active { color: var(--accent); background: var(--soft); }
 .source-dropdown a:focus-visible { outline-offset: -2px; }
 .source-dropdown a > svg { width: 16px; height: 16px; color: var(--muted); }
 .source-dropdown a[aria-current="page"] { color: var(--accent); background: var(--soft); }
 .source-dropdown a[aria-current="page"] > svg { color: inherit; }
 @media (prefers-reduced-motion: no-preference) {
-  .source-menu[open] .source-dropdown { animation: source-menu-enter .14s ease-out; }
+  .source-menu summary::after { transition: transform 200ms ease-out; }
+  .source-menu[open] .source-dropdown { animation: source-menu-enter 220ms ease-out; }
   @keyframes source-menu-enter {
-    from { opacity: 0; transform: translateY(-3px); }
-    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; transform: translateY(-5px) scaleY(.94); }
+    70% { opacity: 1; transform: translateY(1px) scaleY(1.01); }
+    to { opacity: 1; transform: none; }
+  }
+  .source-dropdown a {
+    transition: background-color 120ms, color 120ms, transform 150ms ease-out;
+  }
+  .source-dropdown a:active { transform: scale(.96); transition-duration: 45ms; }
+  .source-dropdown a > svg { transition: color 120ms, transform 160ms ease-out; }
+  .source-dropdown a:is(:hover, :focus-visible, :active) > svg {
+    color: var(--accent);
+    transform: translateY(-1px) rotate(-6deg);
   }
 }
 .mobile-source-links a { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

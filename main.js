@@ -109,7 +109,18 @@ if ("IntersectionObserver" in window) {
   document.querySelectorAll(".motion-surface").forEach(surface => motionObserver.observe(surface));
 }
 
-const detailMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+// Play on activation so even a quick click or keyboard press gets a visible release.
+for (const control of document.querySelectorAll(".site-header :is(button, summary)")) {
+  control.addEventListener("click", () => {
+    if (reducedMotion.matches || !control.animate) return;
+    control.animate([{ scale: ".95" }, { scale: "1" }], {
+      duration: 230,
+      easing: "cubic-bezier(.2,1.75,.45,1)"
+    });
+  });
+}
 
 function setUpProjectDetails(details) {
   const chips = details.querySelectorAll(".project-stack .stack-tags > span");
@@ -123,7 +134,7 @@ function setUpProjectDetails(details) {
       for (const { target, isIntersecting } of entries) {
         if (!isIntersecting || !details.open) continue;
         observer.unobserve(target);
-        if (detailMotion.matches) continue;
+        if (reducedMotion.matches) continue;
         target.animate(
           [{ opacity: .55, transform: "translateY(9px)" }, { opacity: 1, transform: "translateY(0)" }],
           { duration: 320, delay: Math.min(order++, 3) * 45, easing: "cubic-bezier(.2,.78,.24,1)", fill: "backwards" }
