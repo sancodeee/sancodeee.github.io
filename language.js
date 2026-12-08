@@ -385,8 +385,9 @@ const portfolioLanguage = (() => {
     const node = walker.currentNode;
     const original = node.data;
     const key = original.trim();
-    if (!Object.hasOwn(english, key)) continue;
-    const translation = original.replace(key, () => english[key]);
+    const englishText = node.parentElement?.dataset.english ?? (Object.hasOwn(english, key) ? english[key] : null);
+    if (englishText === null) continue;
+    const translation = original.replace(key, () => englishText);
     copy.push({ node, original, translation });
   }
 
