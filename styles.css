@@ -592,50 +592,35 @@ html:lang(en) .edu-tags li { overflow-wrap: anywhere; }
 }
 .source-dropdown {
   position: absolute;
-  inset: calc(100% + 9px) 0 auto auto;
-  width: 17.25rem;
-  padding: 6px;
-  border: 1px solid color-mix(in srgb, var(--line) 80%, var(--muted));
-  border-radius: 13px;
-  background: var(--panel);
-  box-shadow: 0 3px 8px #0001, var(--shadow);
-  transform-origin: top right;
-}
-html:lang(en) .source-dropdown { width: 20rem; }
-.source-dropdown a {
-  display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) 16px;
-  align-items: center;
-  gap: 12px;
-  padding: 11px 10px;
-  border-radius: 8px;
-  line-height: 1.35;
-}
-.source-dropdown a + a { margin-top: 2px; }
-.source-dropdown a:hover, .source-dropdown a:focus-visible { background: var(--panel2); }
-.source-dropdown a:focus-visible { outline-offset: -2px; }
-.entry-icon {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  color: var(--muted);
-  background: var(--panel2);
+  inset: calc(100% + 8px) 0 auto auto;
+  width: max-content;
+  min-width: 9rem;
+  padding: 4px;
   border: 1px solid var(--line);
   border-radius: 9px;
+  background: var(--panel);
+  box-shadow: 0 8px 22px #0003;
+  transform-origin: top right;
 }
-.entry-icon svg { width: 19px; height: 19px; }
-.entry-copy { display: grid; gap: 3px; }
-.entry-copy strong { color: var(--ink); font-size: .9375rem; font-weight: 630; }
-.entry-copy small { color: var(--muted); font-size: .8125rem; }
-.entry-copy .github-handle { font-family: var(--mono); }
-.entry-end { width: 15px; height: 15px; color: var(--muted); }
-.source-dropdown [aria-current="page"] .entry-icon {
-  color: var(--accent);
-  background: var(--soft);
-  border-color: var(--soft-line);
+.source-dropdown a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 5px;
+  color: var(--ink);
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
 }
-.source-dropdown [aria-current="page"] .entry-end { color: var(--accent); }
+.source-dropdown a + a { margin-top: 2px; }
+.source-dropdown a:is(:hover, :focus-visible) { background: var(--panel2); }
+.source-dropdown a:focus-visible { outline-offset: -2px; }
+.source-dropdown a > svg { width: 16px; height: 16px; color: var(--muted); }
+.source-dropdown a[aria-current="page"] { color: var(--accent); background: var(--soft); }
+.source-dropdown a[aria-current="page"] > svg { color: inherit; }
 @media (prefers-reduced-motion: no-preference) {
   .source-menu[open] .source-dropdown { animation: source-menu-enter .14s ease-out; }
   @keyframes source-menu-enter {
