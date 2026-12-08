@@ -423,19 +423,119 @@ const portfolioLanguage = (() => {
   }
 
   applyLanguage(savedLanguage());
-  let requestedLanguage = root.lang;
   const header = document.querySelector(".site-header");
   const readingBlocks = document.querySelectorAll("main :is(h1, h2, h3, h4, p, li, summary), .site-footer");
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const headingSelector = "main :is(h1, h2, h3)";
+  const translatedHeadings = [...new Set(copy.map(({ node }) => node.parentElement.closest(headingSelector)).filter(Boolean))];
+  const sectionHeadings = translatedHeadings.filter(heading => heading.tagName !== "H3");
+  let requestedLanguage = root.lang;
+  let activeTransition;
+  let stopSweep;
 
-  function applyRequestedLanguage() {
-    // A second activation may arrive before the browser takes its first snapshot.
-    if (root.lang === requestedLanguage) return;
-    const atBottom = window.scrollY > 0 && window.scrollY + root.clientHeight >= root.scrollHeight - 1;
+  function captureHeading(heading) {
+    const range = document.createRange();
+    range.selectNodeContents(heading);
+    const textBounds = range.getBoundingClientRect();
+    const box = heading.getBoundingClientRect();
+    const style = getComputedStyle(heading);
+    const label = document.createElement("div");
+    label.className = "language-sweep-label";
+    label.lang = root.lang;
+    label.append(...Array.from(heading.childNodes, node => node.cloneNode(true)));
+    for (const property of ["color", "fontFamily", "fontSize", "fontWeight", "fontStyle",
+      "lineHeight", "letterSpacing", "textAlign", "textTransform", "overflowWrap", "wordBreak", "whiteSpace"]) {
+      label.style[property] = style[property];
+    }
+    label.style.width = box.width + "px";
+    return { label, box, textBounds };
+  }
+
+  function sweepHeading(heading, previous, current, headerBottom) {
+    if (previous.label.textContent === current.label.textContent) return;
+
+    const start = Math.max(0, Math.min(previous.textBounds.left + current.box.left - previous.box.left,
+      current.textBounds.left) - 4);
+    const end = Math.min(root.clientWidth, Math.max(previous.textBounds.right + current.box.left - previous.box.left,
+      current.textBounds.right) + 5);
+    const top = Math.max(headerBottom, current.textBounds.top);
+    const bottom = Math.min(root.clientHeight, current.textBounds.bottom);
+    if (end <= start || bottom - top < 12) return;
+
+    const overlay = document.createElement("div");
+    overlay.className = "language-sweep";
+    overlay.setAttribute("aria-hidden", "true");
+    overlay.style.clipPath = `inset(${headerBottom}px 0 0)`;
+
+    const layers = [previous, current].map(({ label }) => {
+      const layer = document.createElement("div");
+      layer.className = "language-sweep-layer";
+      label.style.left = current.box.left + "px";
+      label.style.top = current.box.top + "px";
+      layer.append(label);
+      return layer;
+    });
+    const cursor = document.createElement("div");
+    cursor.className = "language-sweep-cursor";
+    Object.assign(cursor.style, { left: start + "px", top: top + "px", height: bottom - top + "px" });
+    overlay.append(...layers, cursor);
+    document.body.append(overlay);
+    heading.classList.add("language-sweep-target");
+
+    const timing = { duration: 300, easing: "cubic-bezier(.3, .1, .3, 1)", fill: "both" };
+    const viewportWidth = overlay.getBoundingClientRect().width;
+    const oldText = layers[0].animate([
+      { clipPath: `inset(0 0 0 ${start}px)` },
+      { clipPath: `inset(0 0 0 ${end}px)` }
+    ], timing);
+    const newText = layers[1].animate([
+      { clipPath: `inset(0 ${viewportWidth - start}px 0 0)` },
+      { clipPath: `inset(0 ${viewportWidth - end}px 0 0)` }
+    ], timing);
+    const caret = cursor.animate([
+      { transform: "translateX(0)", opacity: .85 },
+      { transform: `translateX(${end - start}px)`, opacity: 0 }
+    ], timing);
+
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    function clearOnScroll() {
+      if (window.scrollX !== scrollX || window.scrollY !== scrollY) clear();
+    }
+    function clear() {
+      if (stopSweep !== clear) return;
+      stopSweep = undefined;
+      window.removeEventListener("scroll", clearOnScroll);
+      window.removeEventListener("resize", clear);
+      reduceMotion.removeEventListener("change", clear);
+      heading.classList.remove("language-sweep-target");
+      overlay.remove();
+      oldText.cancel();
+      newText.cancel();
+      caret.cancel();
+    }
+    stopSweep = clear;
+    window.addEventListener("scroll", clearOnScroll, { passive: true });
+    window.addEventListener("resize", clear);
+    reduceMotion.addEventListener("change", clear);
+    caret.finished.then(clear, clear);
+  }
+
+  function readPosition(animateHeading) {
+    const initialScroll = window.scrollY;
+    const atBottom = initialScroll > 0 && initialScroll + root.clientHeight >= root.scrollHeight - 1;
+    const headerBottom = Math.max(0, header.getBoundingClientRect().bottom);
+    function isVisibleHeading(element) {
+      const rect = element.getBoundingClientRect();
+      const visibleHeight = Math.min(root.clientHeight, rect.bottom) - Math.max(headerBottom, rect.top);
+      return rect.height > 0 && visibleHeight >= Math.min(rect.height / 2, 16);
+    }
+    const sectionHeading = sectionHeadings.find(isVisibleHeading);
+    const heading = animateHeading && (sectionHeading ?? translatedHeadings.find(isVisibleHeading));
     let anchor;
     let oldTop;
-    if (window.scrollY > 0 && !atBottom) {
-      const readingLine = header.getBoundingClientRect().bottom + 16;
+    if (initialScroll > 0 && !atBottom) {
+      const readingLine = headerBottom + 16;
       for (const block of readingBlocks) {
         const rect = block.getBoundingClientRect();
         if (rect.height && rect.bottom > readingLine && rect.top < root.clientHeight) {
@@ -444,26 +544,88 @@ const portfolioLanguage = (() => {
           break;
         }
       }
+      // Keep a visible section title near the top aligned across language changes.
+      const sectionTop = sectionHeading?.getBoundingClientRect().top;
+      if (sectionTop >= headerBottom && sectionTop <= headerBottom + 160) {
+        anchor = sectionHeading;
+        oldTop = sectionTop;
+      }
     }
+    return { initialScroll, atBottom, anchor, oldTop, sectionHeading, heading };
+  }
 
-    applyLanguage(requestedLanguage);
-    if (atBottom) {
-      window.scrollTo({ top: root.scrollHeight, behavior: "instant" });
-    } else if (anchor) {
-      window.scrollBy({ top: anchor.getBoundingClientRect().top - oldTop, behavior: "instant" });
+  function restoreReadingPosition({ initialScroll, atBottom, anchor, oldTop }) {
+    const scrollY = window.scrollY;
+    let top = initialScroll;
+    if (atBottom) top = root.scrollHeight - root.clientHeight;
+    else if (anchor) top = scrollY + anchor.getBoundingClientRect().top - oldTop;
+    if (Math.abs(top - scrollY) >= 1) window.scrollTo({ top, behavior: "instant" });
+  }
+
+  function switchLanguage(language, position) {
+    // Match the measured reading position without a second browser scroll adjustment.
+    root.classList.add("language-switching");
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("language-switching")));
+    const { heading } = position;
+    const previousHeading = heading && captureHeading(heading);
+    applyLanguage(language);
+    restoreReadingPosition(position);
+    if (heading) {
+      sweepHeading(heading, previousHeading, captureHeading(heading), Math.max(0, header.getBoundingClientRect().bottom));
     }
   }
 
+  function sweepViewport(language) {
+    const position = readPosition(false);
+    root.classList.add("language-view-sweep");
+    const cursor = document.createElement("div");
+    cursor.className = "language-view-caret";
+    cursor.setAttribute("aria-hidden", "true");
+
+    const transition = document.startViewTransition(() => {
+      if (activeTransition !== transition || language === root.lang) return;
+
+      switchLanguage(language, position);
+      if (reduceMotion.matches) return;
+      const reference = position.sectionHeading ?? position.anchor;
+      const headerBottom = header.getBoundingClientRect().bottom;
+      const referenceTop = reference?.getBoundingClientRect().top ?? headerBottom + 28;
+      const top = Math.max(headerBottom + 8, Math.min(referenceTop, root.clientHeight - 37));
+      cursor.style.top = top + "px";
+      document.body.append(cursor);
+    });
+    activeTransition = transition;
+    // A rapid toggle or tab visibility change can skip the snapshots.
+    transition.ready.then(() => {
+      if (activeTransition === transition) restoreReadingPosition(position);
+    }, () => {});
+    function finish() {
+      cursor.remove();
+      if (activeTransition !== transition) return;
+      activeTransition = undefined;
+      root.classList.remove("language-view-sweep");
+    }
+    transition.finished.then(finish, finish);
+  }
+
+  reduceMotion.addEventListener("change", () => {
+    if (reduceMotion.matches) activeTransition?.skipTransition();
+  });
   languageButton.addEventListener("click", () => {
+    stopSweep?.();
+    activeTransition?.skipTransition();
     requestedLanguage = requestedLanguage === "en" ? "zh-CN" : "en";
     saveLanguage(requestedLanguage);
-    if (!reduceMotion.matches && document.startViewTransition) {
-      document.startViewTransition(applyRequestedLanguage);
+    if (requestedLanguage === root.lang) {
+      activeTransition = undefined;
+      root.classList.remove("language-view-sweep");
       return;
     }
-    applyRequestedLanguage();
-    if (!reduceMotion.matches) {
-      document.body.animate?.([{ opacity: .72 }, { opacity: 1 }], { duration: 170, easing: "ease-out" });
+    if (!reduceMotion.matches && document.startViewTransition) {
+      sweepViewport(requestedLanguage);
+    } else {
+      const animateHeading = !reduceMotion.matches && !!Element.prototype.animate && CSS.supports("clip-path", "inset(0)");
+      switchLanguage(requestedLanguage, readPosition(animateHeading));
     }
   });
   languageButton.hidden = false;
