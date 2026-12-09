@@ -112,8 +112,8 @@ if ("IntersectionObserver" in window) {
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 // Play on activation so even a quick click or keyboard press gets a visible release.
-for (const control of document.querySelectorAll(".site-header :is(button, summary)")) {
-  control.addEventListener("click", () => {
+for (const control of document.querySelectorAll(".site-header :is(button, summary, .language-picker)")) {
+  control.addEventListener(control.matches(".language-picker") ? "change" : "click", () => {
     if (reducedMotion.matches || !control.animate) return;
     control.animate([{ scale: ".95" }, { scale: "1" }], {
       duration: 230,

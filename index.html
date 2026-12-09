@@ -11,7 +11,7 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preload" as="image" type="image/png" href="assets/cursor-arrow.png?v=33c5216e97bc" media="(any-hover: hover) and (any-pointer: fine) and (forced-colors: none)">
 <link rel="preload" as="image" type="image/png" href="assets/cursor-hand.png?v=b7185f21b79b" media="(any-hover: hover) and (any-pointer: fine) and (forced-colors: none)">
-<link rel="stylesheet" href="styles.css?v=2a4ab2850d2b">
+<link rel="stylesheet" href="styles.css?v=cc10c669edb3">
 <link rel="stylesheet" href="trace.css?v=51ae2eab3de9">
 </head>
 <body>
@@ -31,7 +31,13 @@
       </div>
     </nav>
     <div class="nav-actions">
-      <button class="theme-btn language-btn" type="button" id="language-btn" aria-label="切换至英文" title="切换至英文" hidden><span lang="en">EN</span></button>
+      <div class="language-picker" role="radiogroup" aria-label="页面语言" hidden>
+        <input type="radio" name="page-language" id="language-zh" value="zh-CN" lang="zh-CN" aria-label="中文" checked>
+        <label for="language-zh" lang="zh-CN">中</label>
+        <input type="radio" name="page-language" id="language-en" value="en" lang="en" aria-label="English">
+        <label for="language-en" lang="en">EN</label>
+        <span class="language-thumb" aria-hidden="true"></span>
+      </div>
       <button id="theme-btn" class="theme-btn" type="button" aria-label="切换至浅色模式" title="切换颜色主题"></button>
       <details class="source-menu">
         <summary class="nav-github"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.3"/><circle cx="6" cy="19" r="2.3"/><circle cx="18" cy="7" r="2.3"/><path d="M6 7.5v9M18 9.5c0 4.2-3.7 5.7-7.4 5.7H6"/></svg><span data-english="Open Source">开源贡献</span></summary>
@@ -501,8 +507,8 @@
   <div class="container footer-bottom"><span>© 2026 SEN WANG</span><span>Java Engineer · AI-Native Developer</span></div>
 </footer>
 <div class="pointer-glow" aria-hidden="true"></div>
-<script defer src="language.js?v=dfd02b4c2928"></script>
-<script defer src="main.js?v=e9126e4980be"></script>
+<script defer src="language.js?v=fa03f9bd7faf"></script>
+<script defer src="main.js?v=c17b65e329d0"></script>
 <script defer src="trace.js?v=17fcd918bab8"></script>
 </body>
 </html>

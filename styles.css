@@ -543,7 +543,7 @@ html[data-theme=light]{color-scheme:light;--bg:#f5f7f2;--section:#edf2eb;--panel
   html {
     cursor: url("assets/cursor-arrow.png?v=33c5216e97bc") 1 1, default;
   }
-  a[href], button:enabled, details > summary:first-of-type {
+  a[href], button:enabled, details > summary:first-of-type, .nav-actions .language-picker label {
     cursor: url("assets/cursor-hand.png?v=b7185f21b79b") 8 2, pointer;
   }
   :where(textarea, input:not([type]), input[type="text"], [contenteditable="true"]) {
@@ -551,8 +551,60 @@ html[data-theme=light]{color-scheme:light;--bg:#f5f7f2;--section:#edf2eb;--panel
   }
 }
 
-.language-btn { font-size: 13px; font-weight: 650; line-height: 1; }
-.language-btn[hidden] { display: none; }
+.language-picker {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  width: 76px;
+  height: 39px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1;
+}
+.language-picker[hidden] { display: none; }
+.language-picker input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  clip-path: inset(50%);
+}
+.language-picker label {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+.language-picker input:checked + label { color: var(--accent-fg); }
+.language-picker input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+.language-thumb {
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: calc(50% - 3px);
+  border-radius: inherit;
+  background: var(--accent);
+  pointer-events: none;
+}
+.language-picker input[value="en"]:checked ~ .language-thumb { transform: translateX(100%); }
+@media (prefers-reduced-motion: no-preference) {
+  .language-thumb { transition: transform 190ms cubic-bezier(.2,.8,.25,1); }
+  .language-picker label { transition: color 140ms; }
+}
+@media (max-width: 700px) {
+  .language-picker { width: 68px; height: 35px; }
+}
+@media (forced-colors: active) {
+  .language-thumb { forced-color-adjust: none; background: Highlight; }
+  .language-picker input:checked + label { forced-color-adjust: none; color: HighlightText; }
+}
 .language-switching { overflow-anchor: none; }
 .language-sweep {
   position: fixed;
@@ -583,6 +635,9 @@ html[data-theme=light]{color-scheme:light;--bg:#f5f7f2;--section:#edf2eb;--panel
   pointer-events: none;
 }
 .language-view-sweep { --language-motion: 450ms cubic-bezier(.3, .1, .3, 1) both; }
+.language-view-sweep .language-picker { view-transition-name: language-picker; }
+.language-view-sweep::view-transition-old(language-picker) { display: none; }
+.language-view-sweep::view-transition-new(language-picker) { animation: none; }
 .language-view-sweep::view-transition { pointer-events: none; }
 .language-view-sweep::view-transition-group(root),
 .language-view-sweep::view-transition-old(root),
@@ -634,25 +689,25 @@ html:lang(en) .edu-tags li { overflow-wrap: anywhere; }
   background: var(--soft);
 }
 @media (hover: hover) and (pointer: fine) {
-  .site-header :is(button, summary):hover {
+  .site-header :is(button, summary, .language-picker):hover {
     --header-lift: -2px;
     color: var(--accent);
     border-color: var(--accent);
     background-color: var(--soft);
   }
 }
-.site-header :is(button, summary):is(:focus-visible, :active) {
+.site-header :is(button, summary, .language-picker):is(:focus-visible, :active) {
   color: var(--accent);
   border-color: var(--accent);
   background-color: var(--soft);
 }
 @media screen and (prefers-reduced-motion: no-preference) {
-  .site-header :is(button, summary) {
+  .site-header :is(button, summary, .language-picker) {
     transform: translateY(var(--header-lift, 0px));
     transition: transform 170ms cubic-bezier(.2,.8,.25,1), color 150ms,
                 border-color 150ms, background-color 150ms;
   }
-  .site-header :is(button, summary):active {
+  .site-header :is(button, summary, .language-picker):active {
     transform: translateY(1px);
     scale: .95;
     transition-duration: 55ms;

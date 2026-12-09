@@ -1,6 +1,7 @@
 "use strict";
 const portfolioLanguage = (() => {
   const english = {
+    "页面语言": "Page language",
     "开源贡献": "Open-source contributions",
     "GitHub 主页": "GitHub profile",
     "贡献介绍": "Contributions",
@@ -370,8 +371,8 @@ const portfolioLanguage = (() => {
 
   const preferenceKey = "sen-portfolio-language";
   const root = document.documentElement;
-  const languageButton = document.getElementById("language-btn");
-  const languageCode = languageButton.querySelector("span");
+  const languagePicker = document.querySelector(".language-picker");
+  const languageOptions = languagePicker.querySelectorAll('input[type="radio"]');
 
   function text(original) {
     return root.lang === "en" && Object.hasOwn(english, original) ? english[original] : original;
@@ -404,12 +405,7 @@ const portfolioLanguage = (() => {
     for (const item of copy) item.node.data = root.lang === "en" ? item.translation : item.original;
     for (const { element, name, original } of attributes) element.setAttribute(name, text(original));
     for (const element of traditionalChinese) element.lang = root.lang === "en" ? "en" : "zh-Hant";
-    const showChinese = root.lang === "en";
-    const label = showChinese ? "Switch to Chinese" : "切换至英文";
-    languageCode.textContent = showChinese ? "中" : "EN";
-    languageCode.lang = showChinese ? "zh-CN" : "en";
-    languageButton.setAttribute("aria-label", label);
-    languageButton.title = label;
+    for (const option of languageOptions) option.checked = option.value === root.lang;
     document.dispatchEvent(new Event("portfolio:languagechange"));
   }
 
@@ -611,10 +607,12 @@ const portfolioLanguage = (() => {
   reduceMotion.addEventListener("change", () => {
     if (reduceMotion.matches) activeTransition?.skipTransition();
   });
-  languageButton.addEventListener("click", () => {
+  languagePicker.addEventListener("change", event => {
+    const language = event.target.value;
+    if (language === requestedLanguage) return;
     stopSweep?.();
     activeTransition?.skipTransition();
-    requestedLanguage = requestedLanguage === "en" ? "zh-CN" : "en";
+    requestedLanguage = language;
     saveLanguage(requestedLanguage);
     if (requestedLanguage === root.lang) {
       activeTransition = undefined;
@@ -628,6 +626,6 @@ const portfolioLanguage = (() => {
       switchLanguage(requestedLanguage, readPosition(animateHeading));
     }
   });
-  languageButton.hidden = false;
+  languagePicker.hidden = false;
   return { text };
 })();
