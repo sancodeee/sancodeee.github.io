@@ -27,6 +27,8 @@ const portfolioLanguage = (() => {
     "切换工作树可见性 feat/sidebar": "Toggle visibility of feat/sidebar",
     "切换工作树可见性 fix/cache": "Toggle visibility of fix/cache",
     "个人主页": "Homepage",
+    "项目分类": "Project categories",
+    "工作树可见性演示": "Worktree visibility demo",
     "我把开发中反复遇到的问题做成工具，也为常用的开源项目复现问题、提交修复和回归测试。": "I build tools for problems I encounter repeatedly in development. I also reproduce issues, propose fixes, and write regression tests for projects I use.",
     "看我的工具": "Explore my tools",
     "看社区协作": "Community work",

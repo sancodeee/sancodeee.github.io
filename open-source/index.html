@@ -10,7 +10,7 @@
 <title>开源贡献 · 王森 SEN</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/styles.css?v=db165703ce75">
-<link rel="stylesheet" href="./page.css?v=a6e982c3b59b">
+<link rel="stylesheet" href="./page.css?v=781883de181b">
 </head>
 <body id="top" class="open-source-page">
 <a class="skip-link" href="#main">跳转到主要内容</a>
@@ -54,100 +54,168 @@
   </div>
 </header>
 
-<main id="main" class="container open-content">
-  <div class="open-hero">
-    <div>
-      <a class="home-crumb" href="/">个人主页</a>
-      <h1>开源贡献</h1>
-      <p>我把开发中反复遇到的问题做成工具，也为常用的开源项目复现问题、提交修复和回归测试。</p>
+<main id="main" class="open-content">
+  <section class="container open-hero">
+    <div class="open-hero-copy">
+      <a class="home-crumb" href="/" data-english="Homepage">个人主页</a>
+      <p class="open-eyebrow">OPEN-SOURCE WORK</p>
+      <h1 data-english="Turning recurring problems into reusable tools">把真实问题，做成可复用的工具</h1>
+      <p class="open-intro" data-english="These projects started with friction in my own workflow. I clarify the problem, build a usable solution, and keep improving it through real use.">这些项目都来自我工作流里的真实阻碍。我先把问题说清楚，再做出能用的解决方案，并在实际使用中持续完善。</p>
       <div class="open-actions">
-        <a class="button primary" href="#projects-open">看我的工具</a>
-        <a class="button secondary" href="#community">看社区协作</a>
+        <a class="button primary" href="#project-catalog" data-english="Browse by use case">按使用场景浏览</a>
+        <a class="button secondary" href="https://github.com/sancodeee" target="_blank" rel="noopener noreferrer" data-english="View GitHub profile">查看 GitHub</a>
       </div>
     </div>
-    <section class="lens-feature" id="worktree-lens" aria-labelledby="lens-title">
-      <div class="lens-head"><span class="lens-symbol" aria-hidden="true">⑂</span><h2 id="lens-title">Worktree Lens</h2></div>
-      <p>在 Orca 侧栏按项目查找、批量显示或隐藏工作树，并与原侧栏共用可见性设置。</p>
-      <div class="lens-demo">
-        <div class="demo-toolbar"><span>可见性演示</span><button id="undo-worktree" type="button" disabled>撤销</button></div>
-        <ul class="worktrees">
-          <li>
-            <code>main</code>
-            <button type="button" aria-label="切换工作树可见性 main" aria-pressed="true">
-              <span class="when-shown">已显示</span><span class="when-hidden">已隐藏</span>
-            </button>
-          </li>
-          <li>
-            <code>feat/sidebar</code>
-            <button type="button" aria-label="切换工作树可见性 feat/sidebar" aria-pressed="true">
-              <span class="when-shown">已显示</span><span class="when-hidden">已隐藏</span>
-            </button>
-          </li>
-          <li>
-            <code>fix/cache</code>
-            <button type="button" aria-label="切换工作树可见性 fix/cache" aria-pressed="false">
-              <span class="when-shown">已显示</span><span class="when-hidden">已隐藏</span>
-            </button>
-          </li>
-        </ul>
-      </div>
-      <div class="story-links"><a href="https://github.com/sancodeee/orca-worktree-lens" target="_blank" rel="noopener noreferrer">查看 Worktree Lens</a></div>
-    </section>
-  </div>
-  <section class="open-section" id="projects-open">
-    <div class="open-section-head">
-      <h2>工具与插件</h2>
-      <p>从日常使用的编辑器、命令行和浏览器出发。</p>
+    <nav class="project-map" aria-label="项目分类">
+      <p class="project-map-label" data-english="Project map">项目地图</p>
+      <a href="#development-workflow">
+        <strong data-english="Development workflow">开发工作流</strong>
+        <span data-english="Git Worktree · AI agents · command line">Git Worktree · AI Agent · 命令行</span>
+      </a>
+      <a href="#obsidian-workspace">
+        <strong data-english="Obsidian workspace">Obsidian 工作空间</strong>
+        <span data-english="Structured data · local prototypes">结构化数据 · 本地原型</span>
+      </a>
+      <a href="#content-tools">
+        <strong data-english="Content tools">内容工具</strong>
+        <span data-english="Browser extension · long screenshots">浏览器扩展 · 长截图</span>
+      </a>
+      <a href="#community">
+        <strong data-english="Upstream collaboration">上游协作</strong>
+        <span data-english="Issue reproduction · fixes · regression tests">问题复现 · 修复方案 · 回归测试</span>
+      </a>
+    </nav>
+  </section>
+
+  <section class="container catalog-intro" id="project-catalog">
+    <div>
+      <p class="section-kicker">ORIGINAL PROJECTS</p>
+      <h2 data-english="Projects grouped by the work they improve">按它们改善的工作来分类</h2>
     </div>
-    <div class="tool-stories">
-      <article class="tool-story" id="sen-claude-hub">
-        <h3>SEN Claude Hub</h3>
-        <p>我把 Java 编码规范、浏览器集成测试和 Git Worktree 操作整理成按需安装的插件。Claude Code 和 Codex 使用各自的市场清单，读取同一套技能文件。</p>
-        <div class="story-links"><a href="https://github.com/sancodeee/sen-claude-hub" target="_blank" rel="noopener noreferrer">项目仓库</a> <a href="https://github.com/sancodeee/sen-claude-hub/tree/main/plugins" target="_blank" rel="noopener noreferrer">浏览插件</a></div>
+    <p data-english="Each project answers three questions: what it is, which problem it solves, and where it fits in a real workflow.">每个项目都回答三个问题。它是什么、解决什么问题、在真实工作流里处于什么位置。</p>
+  </section>
+
+  <section class="project-group" id="development-workflow">
+    <div class="container group-shell">
+      <header class="group-heading">
+        <p class="section-kicker">DEVELOPMENT WORKFLOW</p>
+        <h2 data-english="Development workflow">开发工作流</h2>
+        <p data-english="Tools for managing parallel development, guiding AI agents, and connecting desktop applications to scripts.">围绕并行开发、AI Agent 协作和桌面应用自动化构建的工具。</p>
+      </header>
+
+      <article class="featured-project" id="worktree-lens">
+        <div class="featured-copy">
+          <p class="project-type" data-english="Orca extension · Git Worktree management">Orca 扩展 · Git Worktree 管理</p>
+          <h3>Worktree Lens</h3>
+          <p class="project-definition" data-english="A worktree control panel for Orca that keeps parallel branches understandable.">一个面向 Orca 的 Worktree 管理面板，让并行分支的状态一眼可见。</p>
+          <p data-english="When one repository has several worktrees, Orca's default sidebar makes them hard to find and manage together. Worktree Lens groups them by project and uses the same visibility state as the built-in panel.">当一个仓库同时存在多个 Worktree 时，Orca 默认侧栏很难集中查找和管理。Worktree Lens 按项目聚合它们，并与原生侧栏共用可见性状态。</p>
+          <ul class="capability-list">
+            <li data-english="Find worktrees by project">按项目查找 Worktree</li>
+            <li data-english="Show or hide individually and in bulk">单个或批量显示与隐藏</li>
+            <li data-english="Stay in sync with Orca's sidebar">与 Orca 原生侧栏保持同步</li>
+          </ul>
+          <div class="story-links"><a href="https://github.com/sancodeee/orca-worktree-lens" target="_blank" rel="noopener noreferrer" data-english="Repository and usage">源码与使用说明</a></div>
+        </div>
+        <div class="lens-demo" aria-label="工作树可见性演示">
+          <div class="demo-toolbar"><span data-english="Try the visibility controls">试试可见性控制</span><button id="undo-worktree" type="button" disabled>撤销</button></div>
+          <ul class="worktrees">
+            <li><code>main</code><button type="button" aria-label="切换工作树可见性 main" aria-pressed="true"><span class="when-shown">已显示</span><span class="when-hidden">已隐藏</span></button></li>
+            <li><code>feat/sidebar</code><button type="button" aria-label="切换工作树可见性 feat/sidebar" aria-pressed="true"><span class="when-shown">已显示</span><span class="when-hidden">已隐藏</span></button></li>
+            <li><code>fix/cache</code><button type="button" aria-label="切换工作树可见性 fix/cache" aria-pressed="false"><span class="when-shown">已显示</span><span class="when-hidden">已隐藏</span></button></li>
+          </ul>
+          <p class="demo-note" data-english="This demo mirrors the extension's core interaction.">这个演示对应扩展的核心交互。</p>
+        </div>
       </article>
-      <article class="tool-story" id="json-helper">
-        <h3>JSON Helper</h3>
-        <p>我希望在 Obsidian 里直接改 JSON，写到一半也能保存。插件会指出第一个错误的行和列，并在格式化时保留键的顺序、重复键和原始数字写法。</p>
-        <div class="story-links"><a href="https://community.obsidian.md/plugins/json-helper" target="_blank" rel="noopener noreferrer">在 Obsidian 安装</a> <a href="https://github.com/sancodeee/obsidian-json-helper" target="_blank" rel="noopener noreferrer">源码</a></div>
-      </article>
-      <article class="tool-story" id="html-reader-plus">
-        <h3>HTML Reader-plus</h3>
-        <p>本地 HTML 原型经常和设计笔记放在同一个库里。我做了一个桌面阅读器，让原型在 Obsidian 内运行，能加载相对路径资源，也能缩放和查找文字。</p>
-        <div class="story-links"><a href="https://community.obsidian.md/plugins/html-reader-plus" target="_blank" rel="noopener noreferrer">在 Obsidian 安装</a> <a href="https://github.com/sancodeee/obsidian-html-reader-plus" target="_blank" rel="noopener noreferrer">源码</a></div>
-      </article>
-      <article class="tool-story" id="native-longshot">
-        <h3>ChatGPT 原样长截图</h3>
-        <p>我想把选中的对话分享为图片，同时保留代码、公式、表格和原来的主题。这个浏览器扩展按对话顺序拼接消息，导出的 PNG 可以直接复制或保存。</p>
+
+      <div class="project-grid">
+        <article class="project-card" id="sen-claude-hub">
+          <p class="project-type" data-english="Plugin marketplace · AI engineering">插件市场 · AI 研发工程化</p>
+          <h3>SEN Claude Hub</h3>
+          <p class="project-definition" data-english="A shared plugin collection for Claude Code, Codex, and OpenCode.">为 Claude Code、Codex 和 OpenCode 提供统一内容源的插件集合。</p>
+          <p data-english="It packages Java conventions, browser integration testing, Git Worktree operations, and reusable agent workflows for on-demand installation.">将 Java 规范、浏览器集成测试、Git Worktree 操作和 Agent 工作流整理为可按需安装的插件。</p>
+          <div class="story-links"><a href="https://github.com/sancodeee/sen-claude-hub" target="_blank" rel="noopener noreferrer">项目仓库</a><a href="https://github.com/sancodeee/sen-claude-hub/tree/main/plugins" target="_blank" rel="noopener noreferrer">浏览插件</a></div>
+        </article>
+        <article class="project-card" id="clash-party-cli">
+          <p class="project-type" data-english="Command-line tool · Desktop integration">命令行工具 · 桌面应用集成</p>
+          <h3>Clash Party CLI</h3>
+          <p class="project-definition" data-english="A scriptable command-line interface for Clash Party on Windows.">面向 Windows Clash Party 的可脚本化命令行接口。</p>
+          <p data-english="It provides an interactive status view for people and structured JSON output for automation scripts.">既能交互查看运行状态，也能通过结构化 JSON 输出为自动化脚本提供配置与连接信息。</p>
+          <div class="story-links"><a href="https://github.com/sancodeee/clash-party-cli" target="_blank" rel="noopener noreferrer">使用说明</a></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="project-group" id="obsidian-workspace">
+    <div class="container group-shell">
+      <header class="group-heading">
+        <p class="section-kicker">OBSIDIAN WORKSPACE</p>
+        <h2 data-english="Obsidian workspace">Obsidian 工作空间</h2>
+        <p data-english="Plugins that keep structured data and local web prototypes inside the note-taking workflow.">让结构化数据和本地网页原型留在笔记工作流里的插件。</p>
+      </header>
+      <div class="project-grid">
+        <article class="project-card" id="json-helper">
+          <p class="project-type" data-english="Obsidian plugin · JSON editing">Obsidian 插件 · JSON 编辑</p>
+          <h3>JSON Helper</h3>
+          <p class="project-definition" data-english="A JSON editor that can preserve unfinished and non-standard source details.">能够保留未完成内容和原始写法的 JSON 编辑器。</p>
+          <p data-english="It identifies the first syntax error by line and column, and preserves key order, duplicate keys, and the original number representation when formatting.">插件会定位第一个语法错误的行列，并在格式化时保留键顺序、重复键和数字的原始写法。</p>
+          <div class="story-links"><a href="https://community.obsidian.md/plugins/json-helper" target="_blank" rel="noopener noreferrer">在 Obsidian 安装</a><a href="https://github.com/sancodeee/obsidian-json-helper" target="_blank" rel="noopener noreferrer">源码</a></div>
+        </article>
+        <article class="project-card" id="html-reader-plus">
+          <p class="project-type" data-english="Obsidian plugin · Local HTML preview">Obsidian 插件 · 本地 HTML 预览</p>
+          <h3>HTML Reader-plus</h3>
+          <p class="project-definition" data-english="A desktop reader for opening local web prototypes inside Obsidian.">在 Obsidian 内直接运行本地网页原型的桌面阅读器。</p>
+          <p data-english="It loads relative assets from the vault and adds the zoom and text-search controls needed for reviewing prototypes.">它能加载库内的相对路径资源，并提供查看原型时需要的缩放与文字查找。</p>
+          <div class="story-links"><a href="https://community.obsidian.md/plugins/html-reader-plus" target="_blank" rel="noopener noreferrer">在 Obsidian 安装</a><a href="https://github.com/sancodeee/obsidian-html-reader-plus" target="_blank" rel="noopener noreferrer">源码</a></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="project-group" id="content-tools">
+    <div class="container group-shell">
+      <header class="group-heading">
+        <p class="section-kicker">CONTENT TOOLS</p>
+        <h2 data-english="Content tools">内容工具</h2>
+        <p data-english="Small browser tools for preserving and sharing technical conversations accurately.">帮助技术对话保持原貌并方便分享的浏览器工具。</p>
+      </header>
+      <article class="project-card project-card-wide" id="native-longshot">
+        <p class="project-type" data-english="Browser extension · Conversation export">浏览器扩展 · 对话导出</p>
+        <h3 data-english="ChatGPT Native Longshot">ChatGPT 原样长截图</h3>
+        <p class="project-definition" data-english="Export selected ChatGPT messages as a continuous image without flattening their structure.">将选中的 ChatGPT 消息导出为连续长图，同时保留原始内容结构。</p>
+        <p data-english="The extension follows conversation order and preserves code, formulas, tables, and the active theme. The result can be copied or saved as PNG.">扩展按对话顺序拼接内容，保留代码、公式、表格和当前主题，结果可以直接复制或保存为 PNG。</p>
         <div class="story-links"><a href="https://github.com/sancodeee/ChatGPT-Native-Longshot" target="_blank" rel="noopener noreferrer">查看扩展</a></div>
-      </article>
-      <article class="tool-story" id="clash-party-cli">
-        <h3>Clash Party CLI</h3>
-        <p>我为 Windows 上的 Clash Party 编写了独立的命令行工具。平时可以交互查看运行状态，写自动化脚本时则用 JSON 输出读取配置与连接信息。</p>
-        <div class="story-links"><a href="https://github.com/sancodeee/clash-party-cli" target="_blank" rel="noopener noreferrer">使用说明</a></div>
       </article>
     </div>
   </section>
-  <section class="open-section community" id="community">
-    <div class="open-section-head">
-      <h2>社区协作</h2>
-      <p>从问题复现到维护者反馈，记录我在其他项目里参与的工作。</p>
-    </div>
-    <div class="community-stories">
+
+  <section class="container community-section" id="community">
+    <header class="community-heading">
+      <p class="section-kicker">UPSTREAM COLLABORATION</p>
+      <h2 data-english="Contributing fixes and evidence upstream">把修复方案和证据带回上游</h2>
+      <p data-english="For projects I use, I document reproducible problems, propose fixes, and follow the result through review and release.">对于日常使用的开源项目，我会整理可复现的问题、提出修复方案，并跟进到审核与发布结果。</p>
+    </header>
+    <div class="community-layout">
       <article class="upstream-case" id="cc-switch">
-        <span class="release-mark">CC Switch · v4.0.27</span>
-        <h3>为什么有技能的仓库会显示为 0？</h3>
-        <p>我发现配置为 HEAD 的仓库在实际读取 main 分支后仍会误报数量，读取失败和导入新仓库也会留下过期结果。我提交了复现步骤、修复 PR 和回归测试。</p>
-        <p>维护者确认了三个问题，并在 v4.0.27 发布了项目方的修复。我的 PR 已关闭，未合并。</p>
-        <div class="story-links"><a href="https://github.com/farion1231/cc-switch/issues/9273" target="_blank" rel="noopener noreferrer">Issue #9273</a> <a href="https://github.com/farion1231/cc-switch/pull/9275" target="_blank" rel="noopener noreferrer">PR #9275</a> <a href="https://github.com/farion1231/cc-switch/releases/tag/v4.0.27" target="_blank" rel="noopener noreferrer">发布说明</a></div>
+        <p class="project-type">CC Switch · v4.0.27</p>
+        <h3 data-english="Why did a repository with skills show zero?">为什么有技能的仓库会显示为 0？</h3>
+        <p data-english="I traced three stale-state and branch-resolution problems, supplied reproduction steps, a repair PR, and regression tests. The maintainers confirmed the issues and shipped their fix in v4.0.27.">我定位了三个与过期状态和分支解析有关的问题，提交了复现步骤、修复 PR 和回归测试。维护者确认问题后，在 v4.0.27 发布了项目方的修复。</p>
+        <div class="story-links"><a href="https://github.com/farion1231/cc-switch/issues/9273" target="_blank" rel="noopener noreferrer">Issue #9273</a><a href="https://github.com/farion1231/cc-switch/pull/9275" target="_blank" rel="noopener noreferrer">PR #9275</a><a href="https://github.com/farion1231/cc-switch/releases/tag/v4.0.27" target="_blank" rel="noopener noreferrer">发布说明</a></div>
       </article>
-      <article class="community-note" id="orca-feedback">
-        <h3>Orca</h3><p>我提出了将历史会话拖入新聊天以复用上下文的交互建议，也向维护者询问了 Worktree Lens 的上架审核要求。</p>
-        <div class="story-links"><a href="https://github.com/stablyai/orca/issues/43979" target="_blank" rel="noopener noreferrer">交互提议</a> <a href="https://github.com/stablyai/orca/issues/59185" target="_blank" rel="noopener noreferrer">审核讨论</a></div>
-      </article>
-      <article class="community-note" id="clash-feedback">
-        <h3>Clash Party</h3><p>我报告了 macOS 上 TUN 错误日志持续增长、图形界面 CPU 占用升高的问题，并记录了运行环境与症状。</p>
-        <div class="story-links"><a href="https://github.com/mihomo-party-org/clash-party/issues/2228" target="_blank" rel="noopener noreferrer">问题记录</a></div>
-      </article>
+      <div class="community-list">
+        <article class="community-note" id="orca-feedback">
+          <p class="project-type" data-english="Product feedback · Extension review">产品建议 · 扩展审核</p>
+          <h3>Orca</h3>
+          <p data-english="I proposed dragging historical sessions into a new chat to reuse context, and clarified the review requirements for publishing Worktree Lens.">我提出了将历史会话拖入新聊天以复用上下文的交互建议，也向维护者确认了 Worktree Lens 的上架审核要求。</p>
+          <div class="story-links"><a href="https://github.com/stablyai/orca/issues/43979" target="_blank" rel="noopener noreferrer">交互提议</a><a href="https://github.com/stablyai/orca/issues/59185" target="_blank" rel="noopener noreferrer">审核讨论</a></div>
+        </article>
+        <article class="community-note" id="clash-feedback">
+          <p class="project-type" data-english="Performance report · macOS">性能问题报告 · macOS</p>
+          <h3>Clash Party</h3>
+          <p data-english="I reported persistent TUN error-log growth and increased GUI CPU usage, including the environment and reproduction symptoms.">我报告了 TUN 错误日志持续增长和图形界面 CPU 占用升高的问题，并记录了运行环境与复现症状。</p>
+          <div class="story-links"><a href="https://github.com/mihomo-party-org/clash-party/issues/2228" target="_blank" rel="noopener noreferrer">问题记录</a></div>
+        </article>
+      </div>
     </div>
   </section>
 </main>
@@ -155,7 +223,7 @@
   <div class="container footer-main"><div><a class="brand footer-brand" href="/#home"><span class="brand-mark">S</span><span class="brand-text"><strong>SEN</strong><small>JUST DO IT</small></span></a><p lang="zh-Hant">無限進步</p></div><div class="footer-links"><a href="/#ai-native">回到主页 · AI 实践</a><a href="https://github.com/sancodeee?tab=repositories" target="_blank" rel="noopener noreferrer">我的 GitHub 仓库</a></div><a class="back-top" href="#top" aria-label="返回顶部"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 10 6-6 6 6M12 4v16"/></svg></a></div>
   <div class="container footer-bottom"><span>© 2026 SEN WANG</span><span>Java Engineer · AI-Native Developer</span></div>
 </footer>
-<script defer src="/language.js?v=97f9b4f64aeb"></script>
+<script defer src="/language.js?v=c694bcd45c08"></script>
 <script defer src="/main.js?v=dda70bfcdbee"></script>
 <script defer src="./demo.js?v=0a8354ce3ec7"></script>
 </body>
