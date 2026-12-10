@@ -401,7 +401,6 @@ const portfolioLanguage = (() => {
 
   function applyLanguage(language) {
     root.lang = language === "en" ? "en" : "zh-CN";
-    languagePicker.setAttribute("aria-pressed", String(root.lang === "en"));
     for (const item of copy) item.node.data = root.lang === "en" ? item.translation : item.original;
     for (const { element, name, original } of attributes) element.setAttribute(name, text(original));
     for (const element of traditionalChinese) element.lang = root.lang === "en" ? "en" : "zh-Hant";
@@ -419,7 +418,7 @@ const portfolioLanguage = (() => {
 
   applyLanguage(savedLanguage());
   let requestedLanguage = root.lang;
-  let activation = 0;
+  languagePicker.setAttribute("aria-pressed", String(requestedLanguage === "en"));
   const header = document.querySelector(".site-header");
   const readingBlocks = document.querySelectorAll("main :is(h1, h2, h3, h4, p, li, summary), .site-footer");
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -607,24 +606,18 @@ const portfolioLanguage = (() => {
   reduceMotion.addEventListener("change", () => {
     if (reduceMotion.matches) activeTransition?.skipTransition();
   });
-  languagePicker.addEventListener("click", async () => {
-    const currentActivation = ++activation;
+  languagePicker.addEventListener("click", () => {
     stopSweep?.();
     activeTransition?.skipTransition();
     activeTransition = undefined;
     root.classList.remove("language-view-sweep");
     requestedLanguage = requestedLanguage === "en" ? "zh-CN" : "en";
+    languagePicker.setAttribute("aria-pressed", String(requestedLanguage === "en"));
     saveLanguage(requestedLanguage);
     if (requestedLanguage === root.lang) return;
-    // A view-transition snapshot freezes the outgoing button. Let its release play first.
     if (!reduceMotion.matches && document.startViewTransition) {
-      const press = languagePicker.getAnimations({ subtree: true }).findLast(animation => animation.id === "header-press");
-      if (press) await press.finished.catch(() => {});
-      if (currentActivation !== activation) return;
-      if (!reduceMotion.matches) {
-        sweepViewport(requestedLanguage);
-        return;
-      }
+      sweepViewport(requestedLanguage);
+      return;
     }
     const animateHeading = !reduceMotion.matches && !!Element.prototype.animate && CSS.supports("clip-path", "inset(0)");
     switchLanguage(requestedLanguage, readPosition(animateHeading));
