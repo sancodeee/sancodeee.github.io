@@ -419,6 +419,7 @@ const portfolioLanguage = (() => {
 
   applyLanguage(savedLanguage());
   let requestedLanguage = root.lang;
+  let activation = 0;
   const header = document.querySelector(".site-header");
   const readingBlocks = document.querySelectorAll("main :is(h1, h2, h3, h4, p, li, summary), .site-footer");
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -606,22 +607,27 @@ const portfolioLanguage = (() => {
   reduceMotion.addEventListener("change", () => {
     if (reduceMotion.matches) activeTransition?.skipTransition();
   });
-  languagePicker.addEventListener("click", () => {
+  languagePicker.addEventListener("click", async () => {
+    const currentActivation = ++activation;
     stopSweep?.();
     activeTransition?.skipTransition();
+    activeTransition = undefined;
+    root.classList.remove("language-view-sweep");
     requestedLanguage = requestedLanguage === "en" ? "zh-CN" : "en";
     saveLanguage(requestedLanguage);
-    if (requestedLanguage === root.lang) {
-      activeTransition = undefined;
-      root.classList.remove("language-view-sweep");
-      return;
-    }
+    if (requestedLanguage === root.lang) return;
+    // A view-transition snapshot freezes the outgoing button. Let its release play first.
     if (!reduceMotion.matches && document.startViewTransition) {
-      sweepViewport(requestedLanguage);
-    } else {
-      const animateHeading = !reduceMotion.matches && !!Element.prototype.animate && CSS.supports("clip-path", "inset(0)");
-      switchLanguage(requestedLanguage, readPosition(animateHeading));
+      const press = languagePicker.getAnimations({ subtree: true }).findLast(animation => animation.id === "header-press");
+      if (press) await press.finished.catch(() => {});
+      if (currentActivation !== activation) return;
+      if (!reduceMotion.matches) {
+        sweepViewport(requestedLanguage);
+        return;
+      }
     }
+    const animateHeading = !reduceMotion.matches && !!Element.prototype.animate && CSS.supports("clip-path", "inset(0)");
+    switchLanguage(requestedLanguage, readPosition(animateHeading));
   });
   languagePicker.hidden = false;
   return { text };

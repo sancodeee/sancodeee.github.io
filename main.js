@@ -113,14 +113,15 @@ const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 // Play on activation so even a quick click or keyboard press gets a visible release.
 for (const control of document.querySelectorAll(".site-header :is(button, summary)")) {
-  const pressTarget = control.querySelector(".language-thumb") ?? control;
+  const pressTarget = control.querySelector(".language-face") ?? control;
   control.addEventListener("click", () => {
     if (reducedMotion.matches || !pressTarget.animate) return;
     pressTarget.animate([{ scale: ".95" }, { scale: "1" }], {
+      id: "header-press",
       duration: 230,
       easing: "cubic-bezier(.2,1.75,.45,1)"
     });
-  });
+  }, { capture: pressTarget !== control });
 }
 
 function setUpProjectDetails(details) {
