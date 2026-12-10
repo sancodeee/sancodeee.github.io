@@ -1,7 +1,7 @@
 "use strict";
 const portfolioLanguage = (() => {
   const english = {
-    "页面语言": "Page language",
+    "使用英文": "Use English",
     "开源贡献": "Open-source contributions",
     "GitHub 主页": "GitHub profile",
     "贡献介绍": "Contributions",
@@ -372,7 +372,6 @@ const portfolioLanguage = (() => {
   const preferenceKey = "sen-portfolio-language";
   const root = document.documentElement;
   const languagePicker = document.querySelector(".language-picker");
-  const languageOptions = languagePicker.querySelectorAll('input[type="radio"]');
 
   function text(original) {
     return root.lang === "en" && Object.hasOwn(english, original) ? english[original] : original;
@@ -405,7 +404,6 @@ const portfolioLanguage = (() => {
     for (const item of copy) item.node.data = root.lang === "en" ? item.translation : item.original;
     for (const { element, name, original } of attributes) element.setAttribute(name, text(original));
     for (const element of traditionalChinese) element.lang = root.lang === "en" ? "en" : "zh-Hant";
-    for (const option of languageOptions) option.checked = option.value === root.lang;
     document.dispatchEvent(new Event("portfolio:languagechange"));
   }
 
@@ -419,13 +417,13 @@ const portfolioLanguage = (() => {
   }
 
   applyLanguage(savedLanguage());
+  languagePicker.setAttribute("aria-pressed", String(root.lang === "en"));
   const header = document.querySelector(".site-header");
   const readingBlocks = document.querySelectorAll("main :is(h1, h2, h3, h4, p, li, summary), .site-footer");
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const headingSelector = "main :is(h1, h2, h3)";
   const translatedHeadings = [...new Set(copy.map(({ node }) => node.parentElement.closest(headingSelector)).filter(Boolean))];
   const sectionHeadings = translatedHeadings.filter(heading => heading.tagName !== "H3");
-  let requestedLanguage = root.lang;
   let activeTransition;
   let stopSweep;
 
@@ -607,12 +605,12 @@ const portfolioLanguage = (() => {
   reduceMotion.addEventListener("change", () => {
     if (reduceMotion.matches) activeTransition?.skipTransition();
   });
-  languagePicker.addEventListener("change", event => {
-    const language = event.target.value;
-    if (language === requestedLanguage) return;
+  languagePicker.addEventListener("click", () => {
     stopSweep?.();
     activeTransition?.skipTransition();
-    requestedLanguage = language;
+    const useEnglish = languagePicker.getAttribute("aria-pressed") !== "true";
+    const requestedLanguage = useEnglish ? "en" : "zh-CN";
+    languagePicker.setAttribute("aria-pressed", String(useEnglish));
     saveLanguage(requestedLanguage);
     if (requestedLanguage === root.lang) {
       activeTransition = undefined;

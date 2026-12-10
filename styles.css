@@ -543,7 +543,7 @@ html[data-theme=light]{color-scheme:light;--bg:#f5f7f2;--section:#edf2eb;--panel
   html {
     cursor: url("assets/cursor-arrow.png?v=33c5216e97bc") 1 1, default;
   }
-  a[href], button:enabled, details > summary:first-of-type, .nav-actions .language-picker label {
+  a[href], button:enabled, details > summary:first-of-type {
     cursor: url("assets/cursor-hand.png?v=b7185f21b79b") 8 2, pointer;
   }
   :where(textarea, input:not([type]), input[type="text"], [contenteditable="true"]) {
@@ -566,25 +566,16 @@ html[data-theme=light]{color-scheme:light;--bg:#f5f7f2;--section:#edf2eb;--panel
   line-height: 1;
 }
 .language-picker[hidden] { display: none; }
-.language-picker input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  clip-path: inset(50%);
-}
-.language-picker label {
+.language-picker [lang] {
   z-index: 1;
   display: grid;
   place-items: center;
-  border-radius: inherit;
   color: var(--muted);
-  cursor: pointer;
   user-select: none;
-  touch-action: manipulation;
+  pointer-events: none;
 }
-.language-picker input:checked + label { color: var(--accent-fg); }
-.language-picker input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+.language-picker[aria-pressed="false"] [lang="zh-CN"],
+.language-picker[aria-pressed="true"] [lang="en"] { color: var(--accent-fg); }
 .language-thumb {
   position: absolute;
   inset: 3px auto 3px 3px;
@@ -593,17 +584,20 @@ html[data-theme=light]{color-scheme:light;--bg:#f5f7f2;--section:#edf2eb;--panel
   background: var(--accent);
   pointer-events: none;
 }
-.language-picker input[value="en"]:checked ~ .language-thumb { transform: translateX(100%); }
+.language-picker[aria-pressed="true"] .language-thumb { transform: translateX(100%); }
 @media (prefers-reduced-motion: no-preference) {
-  .language-thumb { transition: transform 190ms cubic-bezier(.2,.8,.25,1); }
-  .language-picker label { transition: color 140ms; }
+  .language-picker { transition: border-color 150ms, background-color 150ms; }
+  .language-thumb { transition: transform 190ms cubic-bezier(.2,.8,.25,1), scale 90ms; }
+  .language-picker:active .language-thumb { scale: .95; }
+  .language-picker [lang] { transition: color 140ms; }
 }
 @media (max-width: 700px) {
   .language-picker { width: 68px; height: 35px; }
 }
 @media (forced-colors: active) {
   .language-thumb { forced-color-adjust: none; background: Highlight; }
-  .language-picker input:checked + label { forced-color-adjust: none; color: HighlightText; }
+  .language-picker[aria-pressed="false"] [lang="zh-CN"],
+  .language-picker[aria-pressed="true"] [lang="en"] { forced-color-adjust: none; color: HighlightText; }
 }
 .language-switching { overflow-anchor: none; }
 .language-sweep {
@@ -689,25 +683,25 @@ html:lang(en) .edu-tags li { overflow-wrap: anywhere; }
   background: var(--soft);
 }
 @media (hover: hover) and (pointer: fine) {
-  .site-header :is(button, summary, .language-picker):hover {
+  .site-header :is(button, summary):hover {
     --header-lift: -2px;
     color: var(--accent);
     border-color: var(--accent);
     background-color: var(--soft);
   }
 }
-.site-header :is(button, summary, .language-picker):is(:focus-visible, :active) {
+.site-header :is(button, summary):is(:focus-visible, :active) {
   color: var(--accent);
   border-color: var(--accent);
   background-color: var(--soft);
 }
 @media screen and (prefers-reduced-motion: no-preference) {
-  .site-header :is(button, summary, .language-picker) {
+  .site-header :is(button:not(.language-picker), summary) {
     transform: translateY(var(--header-lift, 0px));
     transition: transform 170ms cubic-bezier(.2,.8,.25,1), color 150ms,
                 border-color 150ms, background-color 150ms;
   }
-  .site-header :is(button, summary, .language-picker):active {
+  .site-header :is(button:not(.language-picker), summary):active {
     transform: translateY(1px);
     scale: .95;
     transition-duration: 55ms;

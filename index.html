@@ -11,7 +11,7 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preload" as="image" type="image/png" href="assets/cursor-arrow.png?v=33c5216e97bc" media="(any-hover: hover) and (any-pointer: fine) and (forced-colors: none)">
 <link rel="preload" as="image" type="image/png" href="assets/cursor-hand.png?v=b7185f21b79b" media="(any-hover: hover) and (any-pointer: fine) and (forced-colors: none)">
-<link rel="stylesheet" href="styles.css?v=2dcb9402eca2">
+<link rel="stylesheet" href="styles.css?v=116b71f8be3f">
 <link rel="stylesheet" href="trace.css?v=51ae2eab3de9">
 </head>
 <body>
@@ -44,13 +44,11 @@
       </div>
     </nav>
     <div class="nav-actions">
-      <div class="language-picker" role="radiogroup" aria-label="页面语言" hidden>
-        <input type="radio" name="page-language" id="language-zh" value="zh-CN" lang="zh-CN" aria-label="中文" checked>
-        <label for="language-zh" lang="zh-CN">中</label>
-        <input type="radio" name="page-language" id="language-en" value="en" lang="en" aria-label="English">
-        <label for="language-en" lang="en">EN</label>
+      <button class="language-picker" type="button" aria-label="使用英文" aria-pressed="false" hidden>
+        <span lang="zh-CN">中</span>
+        <span lang="en">EN</span>
         <span class="language-thumb" aria-hidden="true"></span>
-      </div>
+      </button>
       <button id="theme-btn" class="theme-btn" type="button" aria-label="切换至浅色模式" title="切换颜色主题"></button>
     </div>
   </div>
@@ -507,8 +505,8 @@
   <div class="container footer-bottom"><span>© 2026 SEN WANG</span><span>Java Engineer · AI-Native Developer</span></div>
 </footer>
 <div class="pointer-glow" aria-hidden="true"></div>
-<script defer src="language.js?v=fa03f9bd7faf"></script>
-<script defer src="main.js?v=c17b65e329d0"></script>
+<script defer src="language.js?v=6b7b275c42a4"></script>
+<script defer src="main.js?v=ec04bb9f5a3b"></script>
 <script defer src="trace.js?v=17fcd918bab8"></script>
 </body>
 </html>
