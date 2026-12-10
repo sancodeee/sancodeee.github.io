@@ -401,6 +401,7 @@ const portfolioLanguage = (() => {
 
   function applyLanguage(language) {
     root.lang = language === "en" ? "en" : "zh-CN";
+    languagePicker.setAttribute("aria-pressed", String(root.lang === "en"));
     for (const item of copy) item.node.data = root.lang === "en" ? item.translation : item.original;
     for (const { element, name, original } of attributes) element.setAttribute(name, text(original));
     for (const element of traditionalChinese) element.lang = root.lang === "en" ? "en" : "zh-Hant";
@@ -417,7 +418,7 @@ const portfolioLanguage = (() => {
   }
 
   applyLanguage(savedLanguage());
-  languagePicker.setAttribute("aria-pressed", String(root.lang === "en"));
+  let requestedLanguage = root.lang;
   const header = document.querySelector(".site-header");
   const readingBlocks = document.querySelectorAll("main :is(h1, h2, h3, h4, p, li, summary), .site-footer");
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -608,9 +609,7 @@ const portfolioLanguage = (() => {
   languagePicker.addEventListener("click", () => {
     stopSweep?.();
     activeTransition?.skipTransition();
-    const useEnglish = languagePicker.getAttribute("aria-pressed") !== "true";
-    const requestedLanguage = useEnglish ? "en" : "zh-CN";
-    languagePicker.setAttribute("aria-pressed", String(useEnglish));
+    requestedLanguage = requestedLanguage === "en" ? "zh-CN" : "en";
     saveLanguage(requestedLanguage);
     if (requestedLanguage === root.lang) {
       activeTransition = undefined;
