@@ -194,7 +194,12 @@
           <ol class="responsibility-list" role="list">
             <li>
               <h4><span aria-hidden="true">01</span>动态问答内核（0→1）：</h4>
-              <div class="responsibility-content">从 0 到 1 主导 C 端核心问题接口及问答主链路，建立页面、问题、选项、答案、阶段及版本模型，落地问题获取、答案保存、页面导航、中断恢复与业务数据联动；持续推动页面级接口演进为支撑 C/B 两端、多 Lender、多版本问卷的 CEL 配置化动态问答体系。</div>
+              <div class="responsibility-content">
+                <ul>
+                  <li>从 0 到 1 主导 C 端核心问题接口及问答主链路，建立页面、问题、选项、答案、阶段及版本模型，落地问题获取、答案保存、页面导航、中断恢复与业务数据联动；</li>
+                  <li>持续推动页面级接口演进为支撑 C/B 两端、多 Lender、多版本问卷的 CEL 配置化动态问答体系。</li>
+                </ul>
+              </div>
             </li>
             <li>
               <h4><span aria-hidden="true">02</span>复杂规则与数据一致性：</h4>
@@ -202,23 +207,48 @@
             </li>
             <li>
               <h4><span aria-hidden="true">03</span>B/C 端核心业务交付：</h4>
-              <div class="responsibility-content">主导 Customer Portal、Pipeline、Quotes、Application Centre 等核心模块交付，并负责 Documents 文档中心的核心建设；围绕 Lead、Application、Quotation 治理领域边界与状态一致性，以后端为主，借助 AI 完成 React 页面及接口契约，由本人负责代码审查、修正、联调、测试与最终交付。</div>
+              <div class="responsibility-content">
+                <ul>
+                  <li>主导 Customer Portal、Pipeline、Quotes、Application Centre 等核心模块交付，并负责 Documents 文档中心的核心建设；</li>
+                  <li>围绕 Lead、Application、Quotation 治理领域边界与状态一致性，以后端为主，借助 AI 完成 React 页面及接口契约，由本人负责代码审查、修正、联调、测试与最终交付。</li>
+                </ul>
+              </div>
             </li>
             <li>
               <h4><span aria-hidden="true">04</span>多 Lender 与外部服务接入：</h4>
-              <div class="responsibility-content">主导多家 Lender 接入及整体设计，抽象统一业务快照、报价/提单策略和 Provider Adapter，隔离机构字段、业务规则及流程差异；核心建设 Equifax、DocuSign、Loqate 接入，处理 SOAP/WSDL、OAuth/JWT、Webhook/HMAC、幂等及乱序回调等问题。</div>
+              <div class="responsibility-content">
+                <ul>
+                  <li>主导多家 Lender 接入及整体设计，抽象统一业务快照、报价/提单策略和 Provider Adapter，隔离机构字段、业务规则及流程差异；</li>
+                  <li>核心建设 Equifax、DocuSign、Loqate 接入，处理 SOAP/WSDL、OAuth/JWT、Webhook/HMAC、幂等及乱序回调等问题。</li>
+                </ul>
+              </div>
             </li>
             <li>
               <h4><span aria-hidden="true">05</span>Lender Portal 自动化提单：</h4>
-              <div class="responsibility-content">针对缺少标准 API 的机构，主导 Backend + Playwright Worker 核心架构并落地 Lender Portal 核心流程，通过任务状态机、OTP/人工确认、HMAC 回调、Watchdog 与 Dry Run 管理不可逆提交；结果不确定时转人工核查，避免盲目重复提单。</div>
+              <div class="responsibility-content">
+                <ul>
+                  <li>针对缺少标准 API 的机构，主导 Backend + Playwright Worker 核心架构并落地 Lender Portal 核心流程，通过任务状态机、OTP/人工确认、HMAC 回调、Watchdog 与 Dry Run 管理不可逆提交；</li>
+                  <li>结果不确定时转人工核查，避免盲目重复提单。</li>
+                </ul>
+              </div>
             </li>
             <li>
               <h4><span aria-hidden="true">06</span>外部数据目录建设：</h4>
-              <div class="responsibility-content">完成 SMART、MAXXIA 雇主数据采集与同步，实施外部数据解析、字段标准化、数量/降幅质量门禁、事务 Upsert 与 inactive 标记；同步失败时回滚并保留既有有效数据，配合缓存失效机制维持内部目录可用。</div>
+              <div class="responsibility-content">
+                <ul>
+                  <li>完成 SMART、MAXXIA 雇主数据采集与同步，实施外部数据解析、字段标准化、数量/降幅质量门禁、事务 Upsert 与 inactive 标记；</li>
+                  <li>同步失败时回滚并保留既有有效数据，配合缓存失效机制维持内部目录可用。</li>
+                </ul>
+              </div>
             </li>
             <li>
               <h4><span aria-hidden="true">07</span>RBAC + ABAC 权限模型：</h4>
-              <div class="responsibility-content">面向多组织、多角色及跨业务线的数据隔离需求，在本人负责的 CRM 模块中设计并落地 RBAC + ABAC + DataScope 融合授权，将角色权限与组织层级、Owner/Assignee、业务状态及敏感字段策略组合；通过前端 fail-closed 与后端查询、命令二次校验，实现菜单、操作、行级数据和字段可见性的分层控制。</div>
+              <div class="responsibility-content">
+                <ul>
+                  <li>面向多组织、多角色及跨业务线的数据隔离需求，在本人负责的 CRM 模块中设计并落地 RBAC + ABAC + DataScope 融合授权，将角色权限与组织层级、Owner/Assignee、业务状态及敏感字段策略组合；</li>
+                  <li>通过前端 fail-closed 与后端查询、命令二次校验，实现菜单、操作、行级数据和字段可见性的分层控制。</li>
+                </ul>
+              </div>
             </li>
             <li>
               <h4><span aria-hidden="true">08</span>推动团队 AI Native 建设：</h4>
@@ -226,7 +256,12 @@
             </li>
             <li>
               <h4><span aria-hidden="true">09</span>AI Coding 全栈研发：</h4>
-              <div class="responsibility-content">以 Java 后端为核心，通过 AI Coding 完成 Spring Boot 后端、React 前端、JUnit 单元测试、MySQL/Redis Testcontainers 集成测试及 Playwright E2E 测试；负责需求分析、领域与接口设计、生成代码审查修正、前后端联调和真实场景验证，形成覆盖设计、开发、测试与验收的全栈交付闭环。</div>
+              <div class="responsibility-content">
+                <ul>
+                  <li>以 Java 后端为核心，通过 AI Coding 完成 Spring Boot 后端、React 前端、JUnit 单元测试、MySQL/Redis Testcontainers 集成测试及 Playwright E2E 测试；</li>
+                  <li>负责需求分析、领域与接口设计、生成代码审查修正、前后端联调和真实场景验证，形成覆盖设计、开发、测试与验收的全栈交付闭环。</li>
+                </ul>
+              </div>
             </li>
           </ol>
         </div>
@@ -460,7 +495,7 @@
   <div class="container footer-bottom"><span>© 2026 SEN WANG</span><span>Java Engineer · AI-Native Developer</span></div>
 </footer>
 <div class="pointer-glow" aria-hidden="true"></div>
-<script defer src="language.js?v=8b55c8e7699d"></script>
+<script defer src="language.js?v=9e55bbe5d3a1"></script>
 <script defer src="main.js?v=dda70bfcdbee"></script>
 <script defer src="trace.js?v=17fcd918bab8"></script>
 </body>
