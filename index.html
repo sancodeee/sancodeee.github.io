@@ -154,8 +154,8 @@
         </div>
         <div class="visual-foot"><span>Dynamic forms</span><span>CRM</span><span>Provider integration</span></div>
       </div>
-      <div class="project-info"><div class="project-eyebrow"><span class="project-category">汽车金融 · SaaS</span><span>2025.06 — 至今</span></div><h3>Fintorq 汽车金融服务平台（澳洲）</h3><p class="project-role">Java 后端开发 / AI Coding 全栈开发</p><p class="project-summary">Fintorq 是面向澳大利亚汽车金融市场的 SaaS 平台，支持汽车融资（Finance）和 Novated Lease 两条业务线。平台连接客户、车企、经销商、经纪人、运营团队以及多家贷款机构和服务商。平台覆盖从获客到向机构提交申请的业务流程。客户可在线填写问卷、申请报价、签署征信授权并补交材料，业务团队则通过 CRM 跟进线索与申请进度。</p>
-        <div class="project-highlights"><div><strong>动态问卷</strong><span>主导开发问答引擎，支持按贷款机构配置问题和跳页规则，并为已有申请保留原问卷版本。</span></div><div><strong>机构接入</strong><span>统一报价和提单流程，通过适配器处理各家机构的字段、规则和接口差异。</span></div><div><strong>业务模块与权限</strong><span>主导客户端和业务端核心模块的交付，在负责的 CRM 模块中实现操作、记录和字段级权限控制。</span></div><div><strong>全栈开发与测试</strong><span>以 Java 后端开发为主，借助 AI 开发 React 页面、编写测试，并负责代码审查与前后端联调。</span></div></div>
+      <div class="project-info"><div class="project-eyebrow"><span class="project-category">汽车金融 · SaaS</span><span>2025.06 — 至今</span></div><h3>Fintorq 汽车金融服务平台(澳洲)</h3><p class="project-role">Java 后端开发 / AI Coding 全栈开发</p><p class="project-summary">面向澳洲汽车金融市场的 SaaS 平台，覆盖 Finance 与 Novated Lease 两条业务线。客户、车企与经销商（OEM / Dealer）、经纪人（Broker）、运营人员及多家 Lender / Provider 在平台上协作，业务从获客、动态问答、报价申请延伸到征信签署、资料补件、外部提单和 B 端 CRM 运营。</p>
+        <div class="project-highlights"><div><strong>动态问答体系</strong><span>从 0 到 1 构建配置化动态问答内核，支持多机构、多问卷版本及中断恢复。</span></div><div><strong>多机构集成</strong><span>抽象统一领域模型与 Provider Adapter，隔离不同机构的规则及流程差异。</span></div><div><strong>核心模块与授权</strong><span>交付 B/C 端核心业务与 CRM 权限体系，治理行级、操作及字段可见性。</span></div><div><strong>全栈与质量闭环</strong><span>以 Java 为核心，借助 AI 完成 React、单元、集成与 E2E 测试，负责审查与联调。</span></div></div>
       </div>
       <section class="trace-pane" id="fintorq-trace" aria-labelledby="fintorq-trace-heading" hidden>
         <div class="trace-heading">
@@ -193,87 +193,40 @@
           <div class="project-stack"><h4>项目技术栈</h4><div class='stack-tags'><span>React18</span><span>TypeScript</span><span>Umi Max</span><span>Java21</span><span>SpringBoot3</span><span>MyBatis-plus</span><span>MySQL8</span><span>Redis</span><span>XxlJob</span><span>SSE</span><span>WebSocket/SOAP</span><span>Playwright</span><span>Jenkins</span><span>Docker</span><span>Kubernetes</span></div></div>
           <ol class="responsibility-list" role="list">
             <li>
-              <h4><span aria-hidden="true">01</span>动态问答引擎</h4>
-              <div class="responsibility-content">
-                <ul>
-                  <li>主导客户端问答流程的设计与开发，从零实现问题查询和答案保存接口，为页面、问题、选项、答案、阶段和版本建立数据模型。客户可以逐页作答并保存进度，中途退出后也能从上次填写的位置继续。</li>
-                  <li>在页面级接口的基础上，用 CEL 表达式配置出题和跳转规则，并将问卷答案映射到相应的业务对象。客户端与业务端共用这套引擎，各家贷款机构可独立配置问卷并管理多个版本。</li>
-                </ul>
-              </div>
+              <h4><span aria-hidden="true">01</span>动态问答内核（0→1）：</h4>
+              <div class="responsibility-content">从 0 到 1 主导 C 端核心问题接口及问答主链路，建立页面、问题、选项、答案、阶段及版本模型，落地问题获取、答案保存、页面导航、中断恢复与业务数据联动；持续推动页面级接口演进为支撑 C/B 两端、多 Lender、多版本问卷的 CEL 配置化动态问答体系。</div>
             </li>
             <li>
-              <h4><span aria-hidden="true">02</span>问卷跳转与数据一致性</h4>
-              <div class="responsibility-content">
-                <ul>
-                  <li>计算下一页时，先用本次请求中的答案覆盖已保存的旧值，再执行跳页规则。即使答案尚未写入数据库，也能按客户刚作出的选择跳转到正确的页面。</li>
-                  <li>客户返回前页修改答案后，清理旧路径上已失效的数据，只将仍然有效的答案用于报价和提单。</li>
-                  <li>将每笔申请绑定到对应的问卷版本，并按贷款机构和版本隔离规则。发布新问卷后，已有申请仍按原规则办理。</li>
-                </ul>
-              </div>
+              <h4><span aria-hidden="true">02</span>复杂规则与数据一致性：</h4>
+              <div class="responsibility-content">针对当前答案未落库即需计算下一页、前序答案修改导致旧路径失效、问卷升级影响历史申请等难题，设计请求内答案覆盖、跳页失效数据清理、Application 版本绑定及 Lender/版本隔离机制，将答案投影到相关业务对象，避免失效事实继续参与报价与提单。</div>
             </li>
             <li>
-              <h4><span aria-hidden="true">03</span>客户端与业务端核心模块</h4>
-              <div class="responsibility-content">
-                <ul>
-                  <li>主导 Customer Portal、Pipeline、Quotes 和 Application Centre 的交付，并负责 Documents 文档中心的核心功能开发。</li>
-                  <li>明确线索（Lead）、申请（Application）和报价（Quotation）各自管理的数据与状态，确保业务流转时各模块记录的状态一致。</li>
-                  <li>以 Java 后端开发为主，借助 AI 完成 React 页面开发和接口契约设计。负责审查、修正生成的代码，完成前后端联调、测试和最终交付。</li>
-                </ul>
-              </div>
+              <h4><span aria-hidden="true">03</span>B/C 端核心业务交付：</h4>
+              <div class="responsibility-content">主导 Customer Portal、Pipeline、Quotes、Application Centre 等核心模块交付，并负责 Documents 文档中心的核心建设；围绕 Lead、Application、Quotation 治理领域边界与状态一致性，以后端为主，借助 AI 完成 React 页面及接口契约，由本人负责代码审查、修正、联调、测试与最终交付。</div>
             </li>
             <li>
-              <h4><span aria-hidden="true">04</span>贷款机构与第三方服务接入</h4>
-              <div class="responsibility-content">
-                <ul>
-                  <li>主导多家贷款机构的接入设计，统一业务数据快照、报价策略和提单策略。通过机构适配器（Provider Adapter）处理字段、业务规则和流程差异。</li>
-                  <li>负责 Equifax、DocuSign 和 Loqate 的核心接入工作，对接 SOAP/WSDL 接口，实现 OAuth/JWT 认证及 Webhook 回调的 HMAC 验签。针对重复或乱序到达的回调，确保同一操作只执行一次、申请状态保持一致。</li>
-                </ul>
-              </div>
+              <h4><span aria-hidden="true">04</span>多 Lender 与外部服务接入：</h4>
+              <div class="responsibility-content">主导多家 Lender 接入及整体设计，抽象统一业务快照、报价/提单策略和 Provider Adapter，隔离机构字段、业务规则及流程差异；核心建设 Equifax、DocuSign、Loqate 接入，处理 SOAP/WSDL、OAuth/JWT、Webhook/HMAC、幂等及乱序回调等问题。</div>
             </li>
             <li>
-              <h4><span aria-hidden="true">05</span>贷款机构门户自动提单</h4>
-              <div class="responsibility-content">
-                <ul>
-                  <li>针对缺少标准 API 的贷款机构，主导后端与 Playwright Worker 的架构设计和核心流程开发。后端用状态机跟踪提单任务，Worker 在机构门户执行操作，并通过 HMAC 签名回调返回结果。</li>
-                  <li>提交操作无法撤销，因此先通过试运行（Dry Run）验证流程。正式提交时，根据机构要求使用一次性验证码（OTP）或由人工确认，并通过 Watchdog 监控任务超时。如果无法确认提交结果，则转交人工核查，避免重复提单。</li>
-                </ul>
-              </div>
+              <h4><span aria-hidden="true">05</span>Lender Portal 自动化提单：</h4>
+              <div class="responsibility-content">针对缺少标准 API 的机构，主导 Backend + Playwright Worker 核心架构并落地 Lender Portal 核心流程，通过任务状态机、OTP/人工确认、HMAC 回调、Watchdog 与 Dry Run 管理不可逆提交；结果不确定时转人工核查，避免盲目重复提单。</div>
             </li>
             <li>
-              <h4><span aria-hidden="true">06</span>外部雇主目录同步</h4>
-              <div class="responsibility-content">
-                <ul>
-                  <li>负责采集并同步 SMART 和 MAXXIA 的雇主数据。入库前先解析记录、统一字段格式，再核对记录总数，并检查数量是否比上一批次异常减少。只有通过校验的数据才会写入目录。</li>
-                  <li>在同一事务内通过 Upsert 新增或更新雇主记录，并将失效记录标记为 inactive。同步成功后使相关缓存失效。若同步失败，则回滚事务，业务系统仍可使用上一批有效数据。</li>
-                </ul>
-              </div>
+              <h4><span aria-hidden="true">06</span>外部数据目录建设：</h4>
+              <div class="responsibility-content">完成 SMART、MAXXIA 雇主数据采集与同步，实施外部数据解析、字段标准化、数量/降幅质量门禁、事务 Upsert 与 inactive 标记；同步失败时回滚并保留既有有效数据，配合缓存失效机制维持内部目录可用。</div>
             </li>
             <li>
-              <h4><span aria-hidden="true">07</span>CRM 授权与数据隔离</h4>
-              <div class="responsibility-content">
-                <ul>
-                  <li>针对不同组织、角色和业务线的数据隔离需求，在负责的 CRM 模块中结合 RBAC、ABAC 和 DataScope 实现授权。系统根据角色权限、组织层级、记录所有者（Owner）、经办人（Assignee）、业务状态及敏感字段策略判断访问权限。</li>
-                  <li>前端在无法确认权限时默认拒绝访问。后端在查询数据和执行写入命令时分别校验权限，控制用户可见的菜单、可执行的操作，以及可访问的记录和字段。</li>
-                </ul>
-              </div>
+              <h4><span aria-hidden="true">07</span>RBAC + ABAC 权限模型：</h4>
+              <div class="responsibility-content">面向多组织、多角色及跨业务线的数据隔离需求，在本人负责的 CRM 模块中设计并落地 RBAC + ABAC + DataScope 融合授权，将角色权限与组织层级、Owner/Assignee、业务状态及敏感字段策略组合；通过前端 fail-closed 与后端查询、命令二次校验，实现菜单、操作、行级数据和字段可见性的分层控制。</div>
             </li>
             <li>
-              <h4><span aria-hidden="true">08</span>团队 AI 开发规范与工具</h4>
-              <div class="responsibility-content">
-                <ul>
-                  <li>为项目组开发 Fintorq Code Style 代码规范插件，并将问卷配置等业务规则整理为可复用的 Skills，供团队在需求分析和编码时调用。</li>
-                  <li>为团队编写 Grafana 和 Jenkins 的 MCP 接入指南，记录配置步骤和允许执行的操作，供开发人员在排查问题、验证改动时查阅。</li>
-                </ul>
-              </div>
+              <h4><span aria-hidden="true">08</span>推动团队 AI Native 建设：</h4>
+              <div class="responsibility-content">面向项目组开发 Fintorq Code Style 项目代码规范插件、问题配置等业务 Skills，并沉淀 Grafana、Jenkins 等系统的 MCP 接入、配置及使用文档，将编码标准、业务规则与工具操作边界转化为 AI 可复用上下文，为团队开展 AI 辅助需求分析、编码、排障和验证提供统一规范，推进 AI Native 研发方式落地。</div>
             </li>
             <li>
-              <h4><span aria-hidden="true">09</span>AI 辅助全栈研发与验证</h4>
-              <div class="responsibility-content">
-                <ul>
-                  <li>负责需求分析、领域建模和接口设计，以 Java 后端为主，借助 AI 完成 Spring Boot 服务与 React 前端的开发。审查并修正生成的代码，完成前后端联调。</li>
-                  <li>使用 JUnit 编写单元测试，通过 Testcontainers 启动 MySQL 和 Redis 运行集成测试，再用 Playwright 验证端到端流程。交付前按实际业务场景完成验收。</li>
-                </ul>
-              </div>
+              <h4><span aria-hidden="true">09</span>AI Coding 全栈研发：</h4>
+              <div class="responsibility-content">以 Java 后端为核心，通过 AI Coding 完成 Spring Boot 后端、React 前端、JUnit 单元测试、MySQL/Redis Testcontainers 集成测试及 Playwright E2E 测试；负责需求分析、领域与接口设计、生成代码审查修正、前后端联调和真实场景验证，形成覆盖设计、开发、测试与验收的全栈交付闭环。</div>
             </li>
           </ol>
         </div>
@@ -507,7 +460,7 @@
   <div class="container footer-bottom"><span>© 2026 SEN WANG</span><span>Java Engineer · AI-Native Developer</span></div>
 </footer>
 <div class="pointer-glow" aria-hidden="true"></div>
-<script defer src="language.js?v=9178483317aa"></script>
+<script defer src="language.js?v=8b55c8e7699d"></script>
 <script defer src="main.js?v=dda70bfcdbee"></script>
 <script defer src="trace.js?v=17fcd918bab8"></script>
 </body>
