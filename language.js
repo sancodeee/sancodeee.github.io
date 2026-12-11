@@ -404,7 +404,6 @@ const portfolioLanguage = (() => {
 
   function applyLanguage(language) {
     root.lang = language === "en" ? "en" : "zh-CN";
-    languagePicker.setAttribute("aria-pressed", String(root.lang === "en"));
     for (const item of copy) item.node.data = root.lang === "en" ? item.translation : item.original;
     for (const { element, name, original } of attributes) element.setAttribute(name, text(original));
     for (const element of traditionalChinese) element.lang = root.lang === "en" ? "en" : "zh-Hant";
@@ -422,6 +421,7 @@ const portfolioLanguage = (() => {
 
   applyLanguage(savedLanguage());
   let requestedLanguage = root.lang;
+  languagePicker.setAttribute("aria-pressed", String(requestedLanguage === "en"));
   const header = document.querySelector(".site-header");
   const readingBlocks = document.querySelectorAll("main :is(h1, h2, h3, h4, p, li, summary), .site-footer");
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -628,11 +628,12 @@ const portfolioLanguage = (() => {
     activeTransition = undefined;
     root.classList.remove("language-view-sweep");
     requestedLanguage = requestedLanguage === "en" ? "zh-CN" : "en";
+    languagePicker.setAttribute("aria-pressed", String(requestedLanguage === "en"));
     saveLanguage(requestedLanguage);
     languagePress = playLanguagePress();
     if (requestedLanguage === root.lang) return;
     if (!reduceMotion.matches && document.startViewTransition) {
-      // Finish the release on the old selection before the browser freezes that frame.
+      // Let the thumb and press finish in place before capturing the outgoing header.
       const press = languagePress;
       if (press) {
         await press.finished.catch(() => {});
