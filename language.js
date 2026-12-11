@@ -404,6 +404,7 @@ const portfolioLanguage = (() => {
 
   function applyLanguage(language) {
     root.lang = language === "en" ? "en" : "zh-CN";
+    languagePicker.setAttribute("aria-pressed", String(root.lang === "en"));
     for (const item of copy) item.node.data = root.lang === "en" ? item.translation : item.original;
     for (const { element, name, original } of attributes) element.setAttribute(name, text(original));
     for (const element of traditionalChinese) element.lang = root.lang === "en" ? "en" : "zh-Hant";
@@ -421,7 +422,6 @@ const portfolioLanguage = (() => {
 
   applyLanguage(savedLanguage());
   let requestedLanguage = root.lang;
-  languagePicker.setAttribute("aria-pressed", String(requestedLanguage === "en"));
   const header = document.querySelector(".site-header");
   const readingBlocks = document.querySelectorAll("main :is(h1, h2, h3, h4, p, li, summary), .site-footer");
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -434,7 +434,8 @@ const portfolioLanguage = (() => {
 
   function playLanguagePress() {
     if (reduceMotion.matches || !languageFace.animate) return;
-    languagePress = languageFace.animate([{ scale: ".95" }, { scale: "1" }], {
+    return languageFace.animate([{ scale: ".95" }, { scale: "1" }], {
+      id: "header-press",
       duration: 230,
       easing: "cubic-bezier(.2,1.75,.45,1)"
     });
@@ -605,9 +606,7 @@ const portfolioLanguage = (() => {
     // A rapid toggle or tab visibility change can skip the snapshots.
     transition.ready.then(() => {
       if (activeTransition === transition) restoreReadingPosition(position);
-    }, () => {
-      if (activeTransition === transition) playLanguagePress();
-    });
+    }, () => {});
     function finish() {
       cursor.remove();
       if (activeTransition !== transition) return;
@@ -622,24 +621,30 @@ const portfolioLanguage = (() => {
     activeTransition?.skipTransition();
     languagePress?.cancel();
   });
-  languagePicker.addEventListener("click", () => {
+  languagePicker.addEventListener("click", async () => {
     stopSweep?.();
     languagePress?.cancel();
     activeTransition?.skipTransition();
     activeTransition = undefined;
     root.classList.remove("language-view-sweep");
     requestedLanguage = requestedLanguage === "en" ? "zh-CN" : "en";
-    languagePicker.setAttribute("aria-pressed", String(requestedLanguage === "en"));
     saveLanguage(requestedLanguage);
-    if (requestedLanguage !== root.lang) {
-      if (!reduceMotion.matches && document.startViewTransition) {
+    languagePress = playLanguagePress();
+    if (requestedLanguage === root.lang) return;
+    if (!reduceMotion.matches && document.startViewTransition) {
+      // Finish the release on the old selection before the browser freezes that frame.
+      const press = languagePress;
+      if (press) {
+        await press.finished.catch(() => {});
+        if (languagePress !== press) return;
+      }
+      if (!reduceMotion.matches) {
         sweepViewport(requestedLanguage);
         return;
       }
-      const animateHeading = !reduceMotion.matches && !!Element.prototype.animate && CSS.supports("clip-path", "inset(0)");
-      switchLanguage(requestedLanguage, readPosition(animateHeading));
     }
-    playLanguagePress();
+    const animateHeading = !reduceMotion.matches && !!Element.prototype.animate && CSS.supports("clip-path", "inset(0)");
+    switchLanguage(requestedLanguage, readPosition(animateHeading));
   });
   languagePicker.hidden = false;
   return { text };
