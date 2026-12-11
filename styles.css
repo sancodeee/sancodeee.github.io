@@ -572,13 +572,17 @@ html[data-theme=light]{color-scheme:light;--bg:#f5f7f2;--section:#edf2eb;--panel
   padding: 3px;
   border: 1px solid var(--line);
   border-radius: inherit;
+  color: var(--muted);
   background: var(--panel);
+}
+.language-picker:hover .language-face {
+  color: var(--accent);
+  border-color: var(--accent);
 }
 .language-picker [lang] {
   z-index: 1;
   display: grid;
   place-items: center;
-  color: var(--muted);
   user-select: none;
   pointer-events: none;
 }
