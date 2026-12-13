@@ -667,6 +667,24 @@ html:lang(en) .skill-label { white-space: normal; text-align: right; }
 html:lang(en) .edu-tags li { overflow-wrap: anywhere; }
 
 /* Standalone pages share the header, with their own navigation disclosure. */
+.theme-control { position: relative; display: flex; }
+.theme-control::before, #theme-lamp {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 128px;
+  height: 115px;
+  pointer-events: none;
+}
+/* Keep the sprite legible over text as the page scrolls beneath the sticky header. */
+.theme-control::before {
+  content: "";
+  background: radial-gradient(ellipse 61px 52px at 47% 60%, var(--bg) 45%, transparent);
+  opacity: 0;
+  transition: opacity 140ms;
+}
+.theme-control:has(#theme-lamp:not([hidden]))::before { opacity: .96; }
 .source-menu { position: relative; }
 .source-menu summary {
   gap: 7px;

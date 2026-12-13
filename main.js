@@ -68,25 +68,95 @@ const themeButton = document.getElementById("theme-btn");
 const html = document.documentElement;
 const sun = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg>';
 const moon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.5 14.4A8.7 8.7 0 0 1 9.6 3.5a8.8 8.8 0 1 0 10.9 10.9Z"/></svg>';
-function updateThemeLabel() {
-  themeButton.setAttribute("aria-label", portfolioLanguage.text(html.dataset.theme === "dark" ? "切换至浅色模式" : "切换至深色模式"));
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let themePreference;
+try { themePreference = localStorage.getItem("sen-portfolio-theme"); } catch {}
+let requestedTheme = themePreference === "light" ? "light" : "dark";
+
+function updateThemeButton() {
+  const dark = requestedTheme === "dark";
+  themeButton.innerHTML = dark ? sun : moon;
+  themeButton.setAttribute("aria-label", portfolioLanguage.text(dark ? "切换至浅色模式" : "切换至深色模式"));
 }
 function setTheme(theme) {
   html.dataset.theme = theme;
-  themeButton.innerHTML = theme === "dark" ? sun : moon;
-  updateThemeLabel();
   document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#141716" : "#f4f7f0";
   try { localStorage.setItem("sen-portfolio-theme", theme); } catch {}
 }
 document.addEventListener("portfolio:languagechange", () => {
   setMenu(menu.getAttribute("aria-expanded") === "true");
-  updateThemeLabel();
+  updateThemeButton();
   requestAnimationFrame(updateNav);
 });
-let themePreference;
-try { themePreference = localStorage.getItem("sen-portfolio-theme"); } catch {}
-setTheme(themePreference === "light" ? "light" : "dark");
-themeButton.addEventListener("click", () => setTheme(html.dataset.theme === "dark" ? "light" : "dark"));
+
+function setUpThemeLamp() {
+  const canvas = document.getElementById("theme-lamp");
+  const faces = new Image();
+  const speed = 0.75;
+  const alternate = { light: false, dark: false };
+  let renderer, run, frame;
+
+  function loadFaces() {
+    if (!reducedMotion.matches && !faces.src) faces.src = canvas.dataset.faces;
+  }
+
+  // Settle the last request even if a tab is hidden or motion is disabled mid-pull.
+  function finish() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    run = null;
+    canvas.hidden = true;
+    if (html.dataset.theme !== requestedTheme) setTheme(requestedTheme);
+  }
+
+  function paint(now) {
+    const { start, egg, off, variant } = run;
+    const elapsed = Math.max(0, now - start) * speed;
+    if (!faces.complete || typeof createLampRenderer !== "function") {
+      // Give an early tap a short loading window without blocking the actual switch.
+      if (now - start > 180) return finish();
+      frame = requestAnimationFrame(paint);
+      return;
+    }
+    if (!faces.naturalWidth) return finish();
+    try {
+      renderer ??= createLampRenderer(canvas, faces);
+      if (elapsed >= renderer.trigger(egg, off) && html.dataset.theme !== requestedTheme) {
+        setTheme(requestedTheme);
+        if (!egg) alternate[requestedTheme] = !variant;
+      }
+      if (elapsed >= renderer.duration(egg, off)) return finish();
+      renderer.draw({ day: html.dataset.theme === "light", clock: now, elapsed, egg, off, variant });
+      canvas.hidden = false;
+      frame = requestAnimationFrame(paint);
+    } catch (error) {
+      finish();
+      console.warn("Theme animation unavailable", error);
+    }
+  }
+
+  themeButton.addEventListener("click", () => {
+    // A second tap before the cord is pulled cancels the pending switch.
+    requestedTheme = requestedTheme === "dark" ? "light" : "dark";
+    updateThemeButton();
+    if (requestedTheme === html.dataset.theme || reducedMotion.matches || document.hidden) return finish();
+    if (frame) cancelAnimationFrame(frame);
+    const off = requestedTheme === "dark";
+    const egg = Math.random() < 0.1 ? (off ? "trip" : "miss") : "";
+    run = { start: performance.now(), off, egg, variant: !egg && alternate[requestedTheme] };
+    paint(run.start);
+  });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && run) finish(); });
+  window.addEventListener("pagehide", finish);
+  reducedMotion.addEventListener("change", () => {
+    if (reducedMotion.matches) finish();
+    else loadFaces();
+  });
+  loadFaces();
+}
+setTheme(requestedTheme);
+updateThemeButton();
+setUpThemeLamp();
 
 if ("IntersectionObserver" in window && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
   const labelObserver = new IntersectionObserver(entries => {
@@ -108,8 +178,6 @@ if ("IntersectionObserver" in window) {
   });
   document.querySelectorAll(".motion-surface").forEach(surface => motionObserver.observe(surface));
 }
-
-const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 // Play on activation so even a quick click or keyboard press gets a visible release.
 for (const control of document.querySelectorAll(".site-header :is(button:not(.language-picker), summary)")) {

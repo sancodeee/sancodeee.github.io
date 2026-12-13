@@ -9,7 +9,7 @@
 <meta property="og:description" content="王森的开发工具、Obsidian 插件与开源社区协作记录。">
 <title>开源贡献 · 王森 SEN</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3f9b01ebae05">
-<link rel="stylesheet" href="/styles.css?v=c57053a77587">
+<link rel="stylesheet" href="/styles.css?v=d1512822c34f">
 <link rel="stylesheet" href="./page.css?v=781883de181b">
 </head>
 <body id="top" class="open-source-page">
@@ -36,7 +36,10 @@
           <span class="language-thumb" aria-hidden="true"></span>
         </span>
       </button>
-      <button id="theme-btn" class="theme-btn" type="button" aria-label="切换至浅色模式" title="切换颜色主题"></button>
+      <div class="theme-control">
+        <button id="theme-btn" class="theme-btn" type="button" aria-label="切换至浅色模式" title="切换颜色主题"></button>
+        <canvas id="theme-lamp" data-faces="/assets/lamp-faces.png?v=1fdba489fdff" aria-hidden="true" hidden></canvas>
+      </div>
       <details class="source-menu current">
         <summary class="nav-github"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.3"/><circle cx="6" cy="19" r="2.3"/><circle cx="18" cy="7" r="2.3"/><path d="M6 7.5v9M18 9.5c0 4.2-3.7 5.7-7.4 5.7H6"/></svg><span data-english="Open Source">开源贡献</span></summary>
         <div class="source-dropdown">
@@ -224,7 +227,8 @@
   <div class="container footer-bottom"><span>© 2026 SEN WANG</span><span>Java Engineer · AI-Native Developer</span></div>
 </footer>
 <script defer src="/language.js?v=9e55bbe5d3a1"></script>
-<script defer src="/main.js?v=dda70bfcdbee"></script>
+<script defer src="/main.js?v=c2edb0bc7468"></script>
+<script defer src="/theme-lamp.js?v=1dafd392ef04"></script>
 <script defer src="./demo.js?v=0a8354ce3ec7"></script>
 </body>
 </html>
