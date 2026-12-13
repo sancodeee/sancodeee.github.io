@@ -131,20 +131,21 @@
     g.restore();
   }
 
-  // elapsed = seconds since the control became visible; pressed < 0 means idle.
-  function drawEdgeDock(g, right, cy, header, clock, elapsed, pressed, light = false, available = 18) {
+  // elapsed = seconds since the control became visible; opening counts from the first tap.
+  // Unfolding never starts the flight, even if left open indefinitely.
+  function drawEdgeDock(g, right, cy, header, clock, elapsed, opening, light = false, available = 18) {
     const clamp = x => Math.min(1, Math.max(x, 0)), ease = x => 0.5-0.5*Math.cos(Math.PI*clamp(x));
-    const tap = pressed >= 0, leave = clamp(pressed/0.275);
+    const tap = opening >= 0, leave = clamp(opening/0.275);
     const dock = ease((elapsed-0.45)/0.485)*(1-ease(leave));
     const appear = ease(elapsed/0.19);
     const width = Math.min(available, 18);
-    const inset = width/2, origin = right-25;
+    const inset = width/2, origin = right - 25 - 9 * ease(leave);
     const boost = 1.9*Math.sin(leave*Math.PI)*Math.sin(leave*0.79*Math.PI);
     const x = origin+(25-inset)*dock-boost, y = cy+6*dock+4*(1-appear);
     const dark = light ? '#24432b' : '#101718', trim = light ? '#6c9659' : '#739c58';
     const accent = light ? '#387423' : '#c8fb83';
-    const tapPulse = clamp(pressed/0.36);
-    const fade = 1-ease(pressed/0.225);
+    const tapPulse = clamp(opening/0.36);
+    const fade = 1-ease(opening/0.225);
     const open = ease((elapsed-0.37)/0.35)*fade;
     const clipOut = 1-ease((dock-0.56)/0.44);
     g.save(); g.globalAlpha = appear;
@@ -173,7 +174,7 @@
       g.restore();
     }
     // Fold the fins and fairing into the slot; keep the same pilot visible.
-    if (pressed < 0.255) {
+    if (opening < 0.275) {
       if (clipOut >= 0.46) {
         const radius = 5+10*clamp((clipOut-0.46)/0.54);
         g.save();
@@ -221,7 +222,7 @@
         g.restore();
       }
     } else {
-      pilot(g, origin, cy, header, true, light, clock, pressed-0.255, 1, 0);
+      pilot(g, origin, cy, header, true, light, clock, -1, 1, 0.6);
     }
     g.restore();
   }
@@ -238,11 +239,11 @@
   const contrast = matchMedia("(forced-colors: active)");
   const root = document.documentElement;
   const idleDelay = 2000;
-  // Seconds relative to ignition. The mobile tab opens before ignition.
-  const undock = 0.255;
+  // Seconds relative to ignition. Only a confirmed launch starts this clock.
   const scrollStart = 0.145;
   const scrollDuration = 1.123;
   const flightEnd = 1.74;
+  let expandedAt = null;
   let flight = null;
   let shownAt = 0;
   let frame = 0;
@@ -258,6 +259,30 @@
   button.classList.add("rocket");
   button.hidden = true;
   document.body.append(button, canvas);
+
+  function syncControl() {
+    const english = root.lang === "en";
+    const collapsed = mobile.matches && expandedAt === null;
+    if (mobile.matches) {
+      button.setAttribute("role", "button");
+      button.setAttribute("aria-expanded", String(!collapsed));
+    } else {
+      button.removeAttribute("role");
+      button.removeAttribute("aria-expanded");
+    }
+    button.setAttribute("aria-label", collapsed
+      ? (english ? "Show back-to-top rocket" : "展开返回顶部火箭")
+      : (english ? "Back to top" : "返回顶部"));
+  }
+
+  function closeDock() {
+    if (expandedAt === null) return;
+    expandedAt = null;
+    shownAt = performance.now() - 450;
+    checkLinks = true;
+    syncControl();
+    wake();
+  }
 
   function invalidate() {
     if (!frame && !document.hidden) frame = requestAnimationFrame(draw);
@@ -276,6 +301,8 @@
   }
 
   function measure() {
+    // The open button translates horizontally. Use its untransformed edge
+    // for drawing so a resize never applies that offset twice.
     const rect = button.getBoundingClientRect();
     const area = canvas.getBoundingClientRect();
     const scale = Math.min(window.devicePixelRatio || 1, 3);
@@ -284,8 +311,8 @@
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     geometry = {
       width: area.width, height: area.height, top: header.offsetHeight,
-      right: rect.right - area.left, x: rect.left + rect.width / 2 - area.left,
-      y: rect.top + rect.height / 2, left: rect.left
+      right: button.offsetLeft + rect.width - area.left, x: rect.left + rect.width / 2 - area.left,
+      y: rect.top + rect.height / 2, left: button.offsetLeft
     };
     needsLayout = false;
     checkLinks = true;
@@ -305,7 +332,7 @@
   function draw(now) {
     frame = 0;
     if (flight) {
-      const t = (now - flight.start) / 1000 - flight.delay;
+      const t = (now - flight.start) / 1000;
       if (t >= scrollStart && !flight.arrived) {
         const progress = ease((t - scrollStart) / scrollDuration);
         window.scrollTo({ top: Math.round(flight.offset * (1 - progress)), behavior: "instant" });
@@ -315,6 +342,7 @@
     }
     const threshold = Math.min(innerHeight * 0.7, root.scrollHeight - root.clientHeight);
     if (!flight && (scrollY <= 0 || scrollY + 1 < threshold)) {
+      closeDock();
       button.hidden = true;
       clearTimeout(fadeTimer);
       hovered = false;
@@ -330,18 +358,22 @@
     if (!flight && checkLinks) protectLinks();
     const { width, height, top, right, x, y } = geometry;
     const elapsed = reduced.matches ? 1 : (now - shownAt) / 1000;
-    const pressed = flight ? Math.max(0, (now - flight.start) / 1000) : -1;
+    const opening = expandedAt === null ? -1 :
+      reduced.matches ? 1 : Math.max(0, (now - expandedAt) / 1000);
+    const flying = flight ? Math.max(0, (now - flight.start) / 1000) : -1;
     const light = root.dataset.theme === "light";
     const clock = reduced.matches ? 0 : now / 1000;
     ctx.clearRect(0, 0, width, height);
-    if (mobile.matches) {
-      drawEdgeDock(ctx, right, y, top, clock, elapsed, pressed, light, innerWidth <= 360 ? 14 : 18);
+    if (mobile.matches && !flight) {
+      drawEdgeDock(ctx, right, y, top, clock, elapsed, opening, light, innerWidth <= 360 ? 14 : 18);
+    } else if (mobile.matches) {
+      pilot(ctx, right - 34, y, top, true, light, clock, flying);
     } else {
-      pilot(ctx, x, y, top, false, light, clock, pressed, Math.min(1, elapsed / 0.19), +hovered);
+      pilot(ctx, x, y, top, false, light, clock, flying, Math.min(1, elapsed / 0.19), +hovered);
     }
     // Once dimmed, leave the pixels alone until the reader interacts again.
     const animateIdle = !reduced.matches && !contrast.matches &&
-      !button.classList.contains("reading") && (!mobile.matches || elapsed < 1.65);
+      !button.classList.contains("reading") && (!mobile.matches || elapsed < 1.65 || (opening >= 0 && opening < 0.4));
     if (flight || animateIdle) invalidate();
   }
 
@@ -358,6 +390,7 @@
   }
 
   function interrupt() {
+    closeDock();
     if (!flight) return;
     flight = null;
     checkLinks = true;
@@ -368,11 +401,18 @@
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (flight) return;
+    if (mobile.matches && expandedAt === null) {
+      expandedAt = performance.now();
+      syncControl();
+      wake();
+      return;
+    }
+    closeDock();
     if (reduced.matches || contrast.matches) {
       window.scrollTo({ top: 0, behavior: "instant" });
       finish();
     } else {
-      flight = { start: performance.now(), offset: scrollY, delay: mobile.matches ? undock : 0 };
+      flight = { start: performance.now(), offset: scrollY };
     }
     wake();
   });
@@ -382,9 +422,11 @@
     wake();
   });
   button.addEventListener("pointerleave", () => { hovered = false; wake(); });
-  for (const type of ["focus", "blur", "pointerdown"]) button.addEventListener(type, wake);
+  for (const type of ["focus", "pointerdown"]) button.addEventListener(type, wake);
+  button.addEventListener("blur", () => { closeDock(); wake(); });
   window.addEventListener("scroll", () => {
     if (flight) return;
+    closeDock();
     checkLinks = true;
     if (button.hidden) invalidate();
     else wake();
@@ -396,11 +438,16 @@
     if (!button.contains(e.target)) interrupt();
   }, { passive: true });
   window.addEventListener("keydown", e => {
-    if (e.key !== "Enter" || e.target !== button) interrupt();
+    if (e.target === button && (e.key === "Enter" || (mobile.matches && e.key === " "))) {
+      if (e.repeat || e.key === " ") e.preventDefault();
+      if (!e.repeat && e.key === " ") button.click();
+      return;
+    }
+    interrupt();
   });
   window.addEventListener("resize", () => { needsLayout = true; invalidate(); });
   for (const query of [mobile, reduced, contrast]) {
-    query.addEventListener("change", () => { interrupt(); needsLayout = true; wake(); });
+    query.addEventListener("change", () => { interrupt(); syncControl(); needsLayout = true; wake(); });
   }
   window.addEventListener("pagehide", interrupt);
   document.addEventListener("visibilitychange", () => {
@@ -411,7 +458,8 @@
     } else wake();
   });
   new MutationObserver(invalidate).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
-  document.addEventListener("portfolio:languagechange", () => { needsLayout = true; invalidate(); });
+  document.addEventListener("portfolio:languagechange", () => { syncControl(); needsLayout = true; invalidate(); });
   window.addEventListener("pageshow", invalidate);
+  syncControl();
   invalidate();
 })();

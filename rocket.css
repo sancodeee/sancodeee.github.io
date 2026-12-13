@@ -40,8 +40,10 @@
     height: 44px;
     border-radius: 12px 0 0 12px;
   }
+  /* Center the 44px target on the unfolded rocket, away from the original tab. */
+  .back-top.rocket[aria-expanded="true"] { transform: translateX(-12px); }
   /* Let links below the invisible portion of the touch target receive taps. */
-  .back-top.rocket.over-link { clip-path: inset(0 0 0 24px); }
+  .back-top.rocket.over-link[aria-expanded="false"] { clip-path: inset(0 0 0 24px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .rocket-path, .rocket.reading + .rocket-path { transition: none; }
