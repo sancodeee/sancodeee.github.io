@@ -1,1 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#c8fb83"/><path d="M39 18H26a7 7 0 0 0 0 14h10a7 7 0 0 1 0 14H23" fill="none" stroke="#17200d" stroke-width="5" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 168">
+  <style>
+    .face { fill: #275616 }
+    .fold { fill: url(#lime) }
+    .code { stroke: #f5f7f2 }
+    @media (prefers-color-scheme: dark) {
+      .face { fill: #c2fa70 }
+      .fold { fill: url(#forest) }
+      .code { stroke: #101b10 }
+    }
+    #light:target ~ .face { fill: #275616 }
+    #light:target ~ .fold { fill: url(#lime) }
+    #light:target ~ .code { stroke: #f5f7f2 }
+    #dark:target ~ .face { fill: #c2fa70 }
+    #dark:target ~ .fold { fill: url(#forest) }
+    #dark:target ~ .code { stroke: #101b10 }
+  </style>
+  <defs>
+    <linearGradient id="forest" x2="1" y2=".35">
+      <stop stop-color="#142f0d"/>
+      <stop offset=".65" stop-color="#37611b"/>
+      <stop offset="1" stop-color="#214610"/>
+    </linearGradient>
+    <linearGradient id="lime" x2="1" y2=".35">
+      <stop stop-color="#8bc839"/>
+      <stop offset=".6" stop-color="#b1ed55"/>
+      <stop offset="1" stop-color="#91cc3a"/>
+    </linearGradient>
+  </defs>
+  <g id="light"/>
+  <g id="dark"/>
+  <path class="fold" d="M11 83 74 52 155 85 85 113Z"/>
+  <path class="face" d="M13 84Q1 81 3 67L5 49Q6 37 17 31L58 9Q67 4 78 4H158Q165 4 163 11L159 34Q158 44 146 47L97 56Q80 59 67 64L18 81Q13 83 13 84Z
+    M151 84Q166 87 165 103L163 123Q162 134 151 140L113 160Q105 165 94 165H10Q4 165 5 159L9 136Q11 125 21 123L75 111Q92 108 106 103L148 89Q155 87 151 84Z"/>
+  <path class="code" fill="none" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" d="M65 23 47 34 59 45 M90 19 71 53 M106 116 87 150 M118 120 131 130 113 142"/>
+</svg>
