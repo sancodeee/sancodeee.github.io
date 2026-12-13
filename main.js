@@ -125,7 +125,7 @@ function setUpThemeLamp() {
         setTheme(requestedTheme);
         if (!egg) alternate[requestedTheme] = !variant;
       }
-      if (elapsed >= renderer.duration(egg, off)) return finish();
+      if (elapsed >= renderer.duration(egg, off, late)) return finish();
       renderer.draw({ day: html.dataset.theme === "light", clock: now, elapsed, egg, off, variant, late });
       canvas.hidden = false;
       frame = requestAnimationFrame(paint);

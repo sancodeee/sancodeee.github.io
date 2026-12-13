@@ -28,7 +28,7 @@ function createLampRenderer(canvas, sheet) {
       ctx.save();
       ctx.translate(0,-48);
       ctx.rotate(.14);
-      const bob=R(3*sin(p.time/108)+4*p.reach);
+      const bob=R(2*sin(p.time/265)+4*p.reach);
       const rows=[[-27,4],[-35,10],[-39,15],[-41,19],[-42,22],[-43,24],[-43,26],[-42,27],[-41,28]];
       for(let i=0;i<rows.length;i++){
         const [x,r]=rows[i],y=i*3-23;
@@ -58,12 +58,27 @@ function createLampRenderer(canvas, sheet) {
       const scale=59/h;
       ctx.save();
       ctx.translate(-2,-68);
+      if(p.drowsy){
+        ctx.translate(3*p.nod,8*p.nod);
+        ctx.rotate(.32*p.nod-.08*p.reach);
+      }
       if(p.look&&!p.skid)ctx.rotate(-.17);
       if(p.wave)ctx.rotate(-.07*p.wave);
       if(p.yawn)ctx.rotate(-.23*p.yawn);
       ctx.imageSmoothingEnabled=true;
       ctx.imageSmoothingQuality='high';
       ctx.drawImage(sheet,256*cell,0,256,272,-112*scale,-262*scale,256*scale,272*scale);
+      if(p.drowsy){
+        // Relax the smiling sticker's eyes and mouth inside the original frames.
+        for(const [x,y] of [[-2,-22],[13,-20]]){
+          ctx.fillStyle=skin;ctx.fillRect(x-5,y-3,10,6);
+          ctx.fillStyle=edge;ctx.fillRect(x-4,y,8,2);
+          ctx.fillRect(x-4,y-1,2,1);
+          if(p.peek)ctx.fillRect(x+1,y+1,3,2);
+        }
+        ctx.fillStyle=skin;ctx.fillRect(-1,-10,11,8);
+        ctx.fillStyle='#713832';ctx.fillRect(1,-7,6,2);
+      }
       if(p.late)nightcap(ctx,p);
       if(p.yawn>.25){
         const h=round(4*p.yawn);
@@ -194,6 +209,13 @@ function createLampRenderer(canvas, sheet) {
           hand=[mix(hand[0],hx,weight),mix(hand[1],hy,weight)];
           elbow=[mix(elbow[0],ex,weight),mix(elbow[1],ey,weight)];
         }
+        if(p.drowsy){
+          if(front)poseArm(1,-22,-29,-23,-43);
+          else{
+            poseArm(1,22,-30,23,-43);
+            poseArm(reach,45-lean,-105-bob+3*p.pull,33,-75+2*p.pull);
+          }
+        }
         if(p.tuck)poseArm(p.tuck,front?13:17,-30,front?-9:21,-39);
         if(p.spread)poseArm(p.spread,front?-45:45,front?-64:-71,front?-29:29,-60);
         if(p.wave&&!front)poseArm(p.wave,36,-87,31,-65);
@@ -202,8 +224,8 @@ function createLampRenderer(canvas, sheet) {
           elbow=front?[-7,-45]:[23,-46];
         }
         if(p.yawn){
-          if(front)poseArm(p.yawn,4,-75,-18,-52);
-          else poseArm(p.yawn,40,-93,32,-66);
+          if(front)poseArm(p.yawn,3,-72,-18,-52);
+          else poseArm(p.yawn,20,-29,24,-44);
         }
         if(p.cup)poseArm(p.cup,front?3:31,-47-18*p.sip,front?-15:27,-43);
         if(skid){hand=front?[-31,-67]:[26,-44];elbow=front?[-26,-50]:[21,-54]}
@@ -432,18 +454,41 @@ function createLampRenderer(canvas, sheet) {
   const pulse=(t,a,b,c,d)=>ease(range(t,a,b))-ease(range(t,c,d));
   const delay=egg=>egg==='miss'?495:0;
   const trigger=(egg,off=false)=>off?415:480+delay(egg);
-  const duration=(egg,off=false)=>egg==='trip'?2180:egg==='miss'?2050:off?1590:1550;
+  const duration=(egg,off=false,late=false)=>late&&!egg?2385:egg==='trip'?2180:egg==='miss'?2050:off?1590:1550;
 
   // Track the approach, catch and release on one timeline so the hand stays
   // on the moving ring, even when playback speed changes.
   function sample(time,egg,off,variant,late){
     const t=time-delay(egg),miss=egg==='miss',trip=egg==='trip';
-    const p={time,egg,off,variant,late,duration:duration(egg,off),change:time-trigger(egg,off),
+    const p={time,egg,off,variant,late,duration:duration(egg,off,late),change:time-trigger(egg,off),
       x:143,y:F,step:0,crouch:0,reach:0,look:1,clap:-1,angle:0,flip:false,
       blink:false,shocked:false,eyesOnly:false,skid:false,ropeX:X,ropeY:Y,
       cloud:0,tilt:0,spin:0,tuck:0,wave:0,spread:0,solo:0,gaze:0,fade:1};
     const takeoff=off?160:185,catchAt=off?315:365,release=off?480:550;
-    if(miss&&time<680){
+    if(late&&!egg){
+      // The long cord comes down to his hand. Feet never leave the floor.
+      const click=trigger(egg,off),s=t-click;
+      p.drowsy=true;p.look=0;p.x=X-15;
+      p.reach=pulse(s,-300,-82,106,486);
+      p.pull=9*pulse(s,-82,106,106,465);
+      p.ropeY=F-35+p.pull;
+      p.peek=s>-190&&s<5;
+      const slump=ease(range(s,90,480));
+      const nod=ease(range(s,1250,1640));
+      const wake=off?0:.62*ease(range(s,1650,1830));
+      p.crouch=.59*(1-p.reach)+.3*slump+.63*(nod-wake);
+      p.nod=.8*(1-p.reach)+.23*slump+.34*(nod-wake);
+      if(!off&&variant){
+        p.cup=pulse(s,435,690,1310,1580);
+        p.sip=pulse(s,700,1040,1160,1460);
+        p.nod-=.62*p.sip;
+      }else{
+        p.yawn=pulse(s,490,920,1110,1440);
+        p.nod-=1.03*p.yawn;
+        p.crouch-=.51*p.yawn;
+      }
+      p.nod+=.06*sin(t/154);
+    }else if(miss&&time<680){
       const q=range(time,120,410);
       p.x=143+13*ease(q)-7*ease(range(time,410,545));p.y=F-17*arc(q);
       p.crouch=1.3*pulse(time,0,73,95,143)+.9*arc((time-410)/122)+1.6*ease(range(time,550,680));
@@ -487,23 +532,7 @@ function createLampRenderer(canvas, sheet) {
       p.ropeY=Y+14*cos(u*31)*Math.exp(-u*8);
       p.ropeX=X+(dx*cos(u*23)-swing*1.45*sin(u*23))*Math.exp(-u*5);
       p.look=0;
-      if(late&&!egg){
-        // Quiet landing. Keep the same contact time as the regular theme switch.
-        const q=range(s,0,214);
-        p.x=mix(start,153,ease(q));p.y=105+14*q*q;
-        p.reach=1-ease(q);p.step=2*(1-q);p.solo=off?1:0;
-        p.crouch=.76*arc((s-214)/127);
-        if(!off&&variant){
-          p.cup=pulse(t,820,985,1380,1485);
-          p.sip=pulse(t,980,1145,1220,1370);
-          p.tilt=.09*p.sip;p.look=t>1320;
-        }else{
-          p.yawn=pulse(t,off?780:845,1050,1210,1400);
-          p.tilt=-.12*p.yawn+.18*arc((t-1330)/210);
-          p.crouch+=.65*arc((t-1330)/210);
-          p.look=!off&&t>1390;
-        }
-      }else if(trip){
+      if(trip){
         if(t<710){
           const q=range(s,0,170);p.x=mix(start,163,ease(q));p.y=105+14*q*q;
           p.reach=1-ease(q);p.solo=1;p.step=2*(1-q);p.crouch=.75*arc((t-650)/100);
@@ -577,7 +606,7 @@ function createLampRenderer(canvas, sheet) {
         }
       }
     }
-    const exit=range(time,p.duration-148,p.duration),enter=1-range(time,0,105);
+    const exit=range(time,p.duration-(p.drowsy?330:148),p.duration),enter=1-range(time,0,p.drowsy?215:105);
     p.y+=51*(exit*exit+enter*enter);
     p.fade=1-max(enter,exit);
     return p;
@@ -616,7 +645,7 @@ function createLampRenderer(canvas, sheet) {
     if(change>=0&&change<330){
       const q=change/330;
       halo(160,36,36*(1-q)+1,day?'#fff79dde':'#abc5fe91');
-      burst(X,Y+11,q,13,29,day?dawn:dusk);
+      if(!p.drowsy)burst(X,Y+11,q,13,29,day?dawn:dusk);
     }
     if(p.charge>0){
       halo(x,y-18,21,'#ffe95693');
@@ -684,6 +713,12 @@ function createLampRenderer(canvas, sheet) {
     if(egg)cat(clock,p);
     else if(late)sleepingCat(p,day);
     g.save();g.globalAlpha=p.fade;g.scale(1/3,1/3);actor(g,p,!day);g.restore();
+    if(p.drowsy&&p.change>1320){
+      const u=range(p.change,1320,1980),x=R(p.x-19-5*u),y=R(F-36-u*13);
+      const c=day?'#514f94':'#ced3ff';
+      g.save();g.globalAlpha=sin(PI*u)*p.fade;
+      rect(x,y,6,1,c);line(x+5,y,x,y+5,c);rect(x,y+5,6,1,c);g.restore();
+    }
     if(p.sweat){
       rect(p.x-19,p.y-42,4,7,ink);rect(p.x-18,p.y-41,2,5,'#ffe955');rect(p.x-19,p.y-34,4,4,ink);rect(p.x-18,p.y-33,2,2,'#ffe955');
       rect(p.x-14,p.y-31,3,4,'#65e4ff');rect(p.x-13,p.y-33,1,5,'#f0ffff');
