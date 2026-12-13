@@ -1,0 +1,53 @@
+/* Enhance the existing link only when the pixel renderer is ready. */
+.back-top.rocket {
+  position: fixed;
+  z-index: 32;
+  top: auto;
+  right: calc(28px + env(safe-area-inset-right, 0px));
+  bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  width: 48px;
+  height: 48px;
+  border: 0;
+  background: transparent;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.back-top.rocket:focus-visible { outline-offset: -2px; }
+.rocket svg, .back-top.rocket[hidden], .rocket[hidden] + .rocket-path { display: none; }
+.rocket-path {
+  position: fixed;
+  z-index: 31;
+  top: 0;
+  right: 0;
+  width: 112px;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 100ms ease-out;
+}
+.rocket.reading:not(:focus-visible, :active) + .rocket-path {
+  opacity: .6;
+  transition-duration: 380ms;
+}
+@media (max-width: 1260px) {
+  .back-top.rocket { right: calc(5px + env(safe-area-inset-right, 0px)); }
+}
+@media (max-width: 700px) {
+  .back-top.rocket {
+    right: env(safe-area-inset-right, 0px);
+    bottom: calc(clamp(54px, 11.6vh, 98px) + env(safe-area-inset-bottom, 0px));
+    width: 44px;
+    height: 44px;
+    border-radius: 12px 0 0 12px;
+  }
+  /* Let links below the invisible portion of the touch target receive taps. */
+  .back-top.rocket.over-link { clip-path: inset(0 0 0 24px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rocket-path, .rocket.reading + .rocket-path { transition: none; }
+}
+@media (forced-colors: active) {
+  .back-top.rocket { background: Canvas; border: 1px solid ButtonText; }
+  .rocket svg { display: block; }
+  .rocket-path { display: none; }
+}
