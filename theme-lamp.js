@@ -16,10 +16,42 @@ function createLampRenderer(canvas, sheet) {
      scale per expression and anchor the jaw to the top of the hoodie. */
   function makeActor() {
     const edge='#100e15',skin='#ffc69f',tan='#e49a75',ear='#c57756';
-    const black='#17151e',shadow='#25232d',hood='#35333e',light='#484550',rim='#888296';
+    const hoodie={black:'#17151e',shadow:'#25232d',hood:'#35333e',light:'#484550'};
+    const pajamas={black:'#242747',shadow:'#464695',hood:'#6868cb',light:'#aaa2fc'};
+    const rim='#888296';
     const poses={
       smile:[0,208],laugh:[1,237],surprise:[2,206],wink:[3,219]
     };
+    // The cap follows the portrait, while the tassel lags behind the jump.
+    function nightcap(ctx,p) {
+      const block=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
+      ctx.save();
+      ctx.translate(0,-48);
+      ctx.rotate(.14);
+      const bob=R(3*sin(p.time/108)+4*p.reach);
+      const rows=[[-27,4],[-35,10],[-39,15],[-41,19],[-42,22],[-43,24],[-43,26],[-42,27],[-41,28]];
+      for(let i=0;i<rows.length;i++){
+        const [x,r]=rows[i],y=i*3-23;
+        block(x-2,y-2,r-x+4,7,edge);
+      }
+      for(let i=0;i<rows.length;i++){
+        const [x,r]=rows[i],y=i*3-23;
+        block(x,y,r-x,3,'#7775de');
+        block(x,y,Math.min(15,r-x),3,'#494998');
+        block(r-7,y,6,3,'#a3a5ff');
+      }
+      block(-13,-18,7,3,'#fff0a4');block(-16,-15,6,9,'#fff0a4');
+      block(-13,-9,8,5,'#fff0a4');block(-6,-10,4,4,'#fff0a4');
+      block(8,-10,4,4,'#fff0a4');
+      block(-43,1,10,10+bob,edge);block(-41,1,6,9+bob,'#494998');
+      block(-31,-2,63,14,edge);block(-28,0,57,9,'#fff4da');
+      block(-28,7,57,3,'#c4c7f4');
+      for(let x=-23;x<28;x+=10)block(x,2,2,5,'#dbdaf9');
+      ctx.translate(-38,14+bob);
+      block(-9,-6,18,12,edge);block(-6,-9,12,18,edge);
+      block(-7,-4,14,8,'#fff4da');block(-4,-7,8,14,'#fff4da');block(-4,4,8,3,'#c4c7f4');
+      ctx.restore();
+    }
     function face(ctx,p) {
       const pose=p.shocked?'surprise':(p.grin||p.clap>=0)?'laugh':p.blink?'smile':p.look?'wink':'smile';
       const [cell,h]=poses[pose];
@@ -28,9 +60,18 @@ function createLampRenderer(canvas, sheet) {
       ctx.translate(-2,-68);
       if(p.look&&!p.skid)ctx.rotate(-.17);
       if(p.wave)ctx.rotate(-.07*p.wave);
+      if(p.yawn)ctx.rotate(-.23*p.yawn);
       ctx.imageSmoothingEnabled=true;
       ctx.imageSmoothingQuality='high';
       ctx.drawImage(sheet,256*cell,0,256,272,-112*scale,-262*scale,256*scale,272*scale);
+      if(p.late)nightcap(ctx,p);
+      if(p.yawn>.25){
+        const h=round(4*p.yawn);
+        ctx.fillStyle=skin;ctx.fillRect(-4,-12,19,8);
+        ctx.fillStyle='#662332';ctx.fillRect(1,-10-h,10,2*h);
+        ctx.fillRect(3,-11-h,6,2*h+2);
+        ctx.fillStyle='#f17971';ctx.fillRect(3,-13+h,6,3);
+      }
       ctx.restore();
     }
     const {round,abs,min,max,sin,PI}=Math;
@@ -38,6 +79,7 @@ function createLampRenderer(canvas, sheet) {
 
     return function paintActor(ctx,p,night) {
       const {x,y,step,crouch,reach,clap,angle,blink,eyesOnly,skid}=p;
+      const {black,shadow,hood,light}=p.late?pajamas:hoodie;
       const squat=round(crouch*10+p.tuck*6);
       const lean=round(3*reach-4*crouch);
       const bob=squat;
@@ -106,11 +148,12 @@ function createLampRenderer(canvas, sheet) {
         const hip=[lean+side*8,-35+squat];
         const knee=[side*10+round(stride*.65+crouch*8+lift*.53+6*p.tuck),-21+round(squat*.45-lift*.48)];
         const ankle=[foot,-9-lift];
-        const cloth=near?'#363849':'#282938';
+        const cloth=p.late?(near?hood:shadow):(near?'#363849':'#282938');
         stroke(hip,knee,18,16,edge);stroke(knee,ankle,16,14,edge);
         stroke(hip,knee,13,11,cloth);stroke(knee,ankle,11,9,cloth);
         line(hip[0]-4,hip[1]+4,knee[0]-3,knee[1],2,near?'#515269':'#414158');
         line(knee[0]-4,knee[1]+2,knee[0]+1,knee[1],2,black);
+        if(p.late)box(foot-6,-16-lift,12,5,'#ced3ff');
         box(foot-6,-13-lift,12,3,black);
         sneaker(foot,-lift,near&&standing);
       }
@@ -158,6 +201,11 @@ function createLampRenderer(canvas, sheet) {
           hand=[front?8+13*clap:39-9*clap,-54+clap*2];
           elbow=front?[-7,-45]:[23,-46];
         }
+        if(p.yawn){
+          if(front)poseArm(p.yawn,4,-75,-18,-52);
+          else poseArm(p.yawn,40,-93,32,-66);
+        }
+        if(p.cup)poseArm(p.cup,front?3:31,-47-18*p.sip,front?-15:27,-43);
         if(skid){hand=front?[-31,-67]:[26,-44];elbow=front?[-26,-50]:[21,-54]}
         const len=max(1,Math.hypot(hand[0]-elbow[0],hand[1]-elbow[1]));
         const cuff=hand.map((v,i)=>mix(v,elbow[i],min(.7,8/len)));
@@ -176,6 +224,20 @@ function createLampRenderer(canvas, sheet) {
             line(x+side*2,y-2,tx,y-11,6,edge);
             line(x+side*2,y-2,tx,y-11,3,skin);
           }
+        }
+        if(p.late)stroke(cuff,cuff,9,9,pale);
+        if(front&&p.cup){
+          ctx.save();ctx.translate(round(hand[0]+13),round(hand[1]-3));
+          ctx.scale(p.cup,p.cup);
+          ctx.rotate(-.18*p.sip);
+          box(9,-7,11,15,edge);box(10,-4,7,9,pale);box(10,-2,4,5,black);
+          box(-13,-12,26,24,edge);box(-10,-9,20,18,pale);box(-9,-9,18,4,'#713f26');
+          box(-6,-2,5,5,'#dd4454');box(1,-2,5,5,'#dd4454');box(-4,1,8,4,'#dd4454');box(-2,5,4,2,'#dd4454');
+          for(let j=0;j<2;j++)for(let i=0;i<6;i++){
+            const dx=round(sin(i*1.1+p.time/95+j)*2);
+            box(7+j*7+dx,-16-i*3,3,4,night?'#ffe6bc':'#9f715c');
+          }
+          ctx.restore();
         }
         fist(...hand,front);
       }
@@ -197,6 +259,11 @@ function createLampRenderer(canvas, sheet) {
       line(-10,-65,1,-59,2,light);line(6,-59,15,-64,2,light);
       box(3,-59,3,22,edge);box(3,-56,2,4,'#b3aebb');
       for(const i of [-4,10]){box(i,-59,2,10,black);box(i,-50,2,3,'#bbb8bb')}
+      if(p.late){
+        line(-13,-67,3,-55,4,pale);line(3,-55,14,-67,4,pale);
+        for(const y of [-50,-42])box(1,y,4,4,'#ffe591');
+        box(-13,-48,9,8,shadow);box(-13,-48,9,2,pale);
+      }
       face(ctx,p);
       sleeve(true);
       ctx.restore();ctx.restore();
@@ -222,6 +289,35 @@ function createLampRenderer(canvas, sheet) {
   function star(x,y,c,s=2) {
     rect(x-s,y,2*s+1,1,c);rect(x,y-s,1,2*s+1,c);if(s>2)rect(x-1,y-1,3,3,c);
   }
+  function sleepingCat(p,day){
+    const t=p.time,breath=sin(t/200),coat='#1c1c35',fur='#404067';
+    const lift=pulse(t,0,165,p.duration-190,p.duration);
+    g.save();g.globalAlpha=lift;g.translate(205,F+R((1-lift)*14));
+    // Curled tail, two tucked paws and a gently rising back.
+    const back=-6-R(breath);
+    oval(2,back,12,7,day?ink:'#9494ca');oval(2,back,11,6,coat);
+    oval(3,back-2,7,3,fur);
+    for(let j=0;j<3;j++)rect(j*4-2,back-5,2,3,coat);
+    oval(-7,-6,8,6,day?ink:'#9494ca');oval(-7,-6,7,5,coat);
+    for(const x of [-14,-4]){
+      const h=x===-14?R(arc((t-630)/170)*3):0;
+      for(let i=0;i<5;i++)rect(x+(x===-14?0:4-i),-14+i+h,1+i,1,coat);
+      rect(x+2,-11+h,1,2,'#f2ad95');
+    }
+    for(const x of [-12,-7]){rect(x,-6,3,1,'#ffe486');rect(x-1,-7,1,1,'#ffe486')}
+    rect(-9,-4,2,1,'#ef9983');
+    rect(-13,-2,4,2,shoe);rect(-7,-2,4,2,shoe);
+    line(12,back,10,-2,coat,5);line(10,-2,0,-2,coat,4);
+    line(10,-3,1,-3,fur,2);rect(-1,-4,3,3,shoe);
+    for(let i=0;i<2;i++){
+      const u=(t/1140+i*.5)%1,w=3+R(u*3);
+      const x=-10+R(13*u),y=-17-R(17*u),c=day?'#504c9e':'#d1d7ff';
+      g.globalAlpha=lift*sin(PI*u);
+      rect(x,y,w+1,1,c);line(x+w,y,x,y+w,c);rect(x,y+w,w+1,1,c);
+    }
+    g.restore();
+  }
+
   function cat(clock,p){
     const {time:t,egg,change,off,duration}=p;
     const coat='#17172e',patch='#373657',gold='#ffdc6b';
@@ -340,9 +436,9 @@ function createLampRenderer(canvas, sheet) {
 
   // Track the approach, catch and release on one timeline so the hand stays
   // on the moving ring, even when playback speed changes.
-  function sample(time,egg,off,variant){
+  function sample(time,egg,off,variant,late){
     const t=time-delay(egg),miss=egg==='miss',trip=egg==='trip';
-    const p={time,egg,off,variant,duration:duration(egg,off),change:time-trigger(egg,off),
+    const p={time,egg,off,variant,late,duration:duration(egg,off),change:time-trigger(egg,off),
       x:143,y:F,step:0,crouch:0,reach:0,look:1,clap:-1,angle:0,flip:false,
       blink:false,shocked:false,eyesOnly:false,skid:false,ropeX:X,ropeY:Y,
       cloud:0,tilt:0,spin:0,tuck:0,wave:0,spread:0,solo:0,gaze:0,fade:1};
@@ -391,7 +487,23 @@ function createLampRenderer(canvas, sheet) {
       p.ropeY=Y+14*cos(u*31)*Math.exp(-u*8);
       p.ropeX=X+(dx*cos(u*23)-swing*1.45*sin(u*23))*Math.exp(-u*5);
       p.look=0;
-      if(trip){
+      if(late&&!egg){
+        // Quiet landing. Keep the same contact time as the regular theme switch.
+        const q=range(s,0,214);
+        p.x=mix(start,153,ease(q));p.y=105+14*q*q;
+        p.reach=1-ease(q);p.step=2*(1-q);p.solo=off?1:0;
+        p.crouch=.76*arc((s-214)/127);
+        if(!off&&variant){
+          p.cup=pulse(t,820,985,1380,1485);
+          p.sip=pulse(t,980,1145,1220,1370);
+          p.tilt=.09*p.sip;p.look=t>1320;
+        }else{
+          p.yawn=pulse(t,off?780:845,1050,1210,1400);
+          p.tilt=-.12*p.yawn+.18*arc((t-1330)/210);
+          p.crouch+=.65*arc((t-1330)/210);
+          p.look=!off&&t>1390;
+        }
+      }else if(trip){
         if(t<710){
           const q=range(s,0,170);p.x=mix(start,163,ease(q));p.y=105+14*q*q;
           p.reach=1-ease(q);p.solo=1;p.step=2*(1-q);p.crouch=.75*arc((t-650)/100);
@@ -557,10 +669,10 @@ function createLampRenderer(canvas, sheet) {
     }
   }
 
-  function draw({day,clock=0,elapsed=-1,egg='',off=false,variant=false}){
+  function draw({day,clock=0,elapsed=-1,egg='',off=false,variant=false,late=false}){
     g.clearRect(left,top,width,height);
     if(elapsed<0)return;
-    const p=sample(elapsed,egg,off,variant);
+    const p=sample(elapsed,egg,off,variant,late);
     g.save();
     g.imageSmoothingEnabled=false;
     g.beginPath();g.rect(left,top,width,F+1-top);g.clip();
@@ -570,6 +682,7 @@ function createLampRenderer(canvas, sheet) {
     lamp(day,p.ropeY,p.ropeX);
     trails(p,day);
     if(egg)cat(clock,p);
+    else if(late)sleepingCat(p,day);
     g.save();g.globalAlpha=p.fade;g.scale(1/3,1/3);actor(g,p,!day);g.restore();
     if(p.sweat){
       rect(p.x-19,p.y-42,4,7,ink);rect(p.x-18,p.y-41,2,5,'#ffe955');rect(p.x-19,p.y-34,4,4,ink);rect(p.x-18,p.y-33,2,2,'#ffe955');

@@ -110,7 +110,7 @@ function setUpThemeLamp() {
   }
 
   function paint(now) {
-    const { start, egg, off, variant } = run;
+    const { start, egg, off, variant, late } = run;
     const elapsed = Math.max(0, now - start) * speed;
     if (!faces.complete || typeof createLampRenderer !== "function") {
       // Give an early tap a short loading window without blocking the actual switch.
@@ -126,7 +126,7 @@ function setUpThemeLamp() {
         if (!egg) alternate[requestedTheme] = !variant;
       }
       if (elapsed >= renderer.duration(egg, off)) return finish();
-      renderer.draw({ day: html.dataset.theme === "light", clock: now, elapsed, egg, off, variant });
+      renderer.draw({ day: html.dataset.theme === "light", clock: now, elapsed, egg, off, variant, late });
       canvas.hidden = false;
       frame = requestAnimationFrame(paint);
     } catch (error) {
@@ -143,7 +143,10 @@ function setUpThemeLamp() {
     if (frame) cancelAnimationFrame(frame);
     const off = requestedTheme === "dark";
     const egg = Math.random() < 0.1 ? (off ? "trip" : "miss") : "";
-    run = { start: performance.now(), off, egg, variant: !egg && alternate[requestedTheme] };
+    // Sample the visitor's local clock once per pull, even on a tab left open overnight.
+    const hour = new Date().getHours();
+    const late = hour >= 23 || hour < 6;
+    run = { start: performance.now(), off, egg, late, variant: !egg && alternate[requestedTheme] };
     paint(run.start);
   });
   document.addEventListener("visibilitychange", () => { if (document.hidden && run) finish(); });
