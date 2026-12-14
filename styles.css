@@ -810,3 +810,56 @@ html:lang(en) .edu-tags li { overflow-wrap: anywhere; }
   }
   .site-nav.open { max-height: calc(100dvh - 68px); overflow-y: auto; }
 }
+
+/* Keep contact details on a second line within the existing footer. */
+.footer-links.footer-stack {
+  flex-flow: column nowrap;
+  align-items: flex-start;
+  row-gap: 10px;
+  min-width: 0;
+}
+.footer-link-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  column-gap: inherit;
+  row-gap: 6px;
+}
+.contact-label { white-space: nowrap; }
+.contact-mail {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  gap: 3px;
+  max-width: 100%;
+}
+#contact-address { user-select: all; overflow-wrap: anywhere; }
+.contact-copy {
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.contact-copy svg { margin: auto; }
+.contact-copy::after { content: ""; position: absolute; inset: -6px -6px -6px 0; }
+.contact-copy:is(:hover, :focus-visible, .is-copied) { color: var(--accent); }
+.contact-copy:not(.is-copied) .contact-check, .contact-copy.is-copied g { display: none; }
+.contact-status:not(:empty) {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 1;
+  width: max-content;
+  max-width: 100%;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--accent);
+  font-size: 13px;
+  line-height: 1.45;
+  pointer-events: none;
+}

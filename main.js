@@ -306,3 +306,42 @@ function setUpPointerGlow() {
 }
 
 setUpPointerGlow();
+
+function setUpContact() {
+  const button = document.querySelector(".contact-copy");
+  if (!button) return;
+  const address = document.getElementById("contact-address");
+  const status = document.querySelector(".contact-status");
+  let resetTimer;
+  let message = "";
+
+  function renderStatus() {
+    status.textContent = portfolioLanguage.text(message);
+    button.classList.toggle("is-copied", message === "已复制");
+  }
+
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(address.textContent);
+      message = "已复制";
+    } catch {
+      // Some embedded browsers block clipboard access. Leave the address selected.
+      const range = document.createRange();
+      range.selectNodeContents(address);
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      message = "请手动复制邮箱地址";
+    }
+    renderStatus();
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => {
+      message = "";
+      renderStatus();
+    }, message === "已复制" ? 2000 : 5000);
+  });
+
+  document.addEventListener("portfolio:languagechange", renderStatus);
+  button.hidden = false;
+}
+setUpContact();
