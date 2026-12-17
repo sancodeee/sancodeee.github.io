@@ -129,6 +129,177 @@
     for (const xx of [-3, 1]) rect(xx, blink ? 1 : 0, 2, blink ? 1 : 2, '#ffdf75');
     rect(-1, 2, 2, 1, '#ff9f94');
     g.restore();
+    if (motion) return { x, y };
+  }
+
+  // The same black cat as the porthole, now with paws and a waving tail.
+  const kitten = [
+    '..##........##..',
+    '..#p#......#p#..',
+    '..#pp######pp#..',
+    '..###########s..',
+    '.############s#.',
+    '.##YY######YYs#.',
+    '.##YY######YYs#.',
+    '.######pp####s#.',
+    '..####w##w##s#..',
+    '...##########...',
+    '....#ggYYgg#....',
+    '....##wwwws#....',
+    '....##wwwws#....',
+    '....###ww#s#....',
+    '.....######.....'
+  ];
+  const fur = { '#': '#10141c', s: '#374655', p: '#ff9f94', Y: '#ffde73', w: '#f5f7ee', g: '#bcf575' };
+  const burstDuration = 1.08;
+
+  // Rotate the finished sprite rather than its individual pixels to avoid seams.
+  function drawKitten(g, sprite, t, mobile, light) {
+    const art = sprite.getContext("2d");
+    art.clearRect(0, 0, sprite.width, sprite.height);
+    const beat = Math.sin(t * 23);
+    const size = (mobile ? 1.64 : 2.03) * (0.45 + 0.55 * ease(t / 0.12)) * (1 - 0.65 * ease((t - 0.8) / 0.2));
+    const pixel = (x, y, w, h, color) => {
+      art.fillStyle = color;
+      art.fillRect(x + 11, y + 10, w, h);
+    };
+    g.save();
+    // One tumble with a moment to see the startled face at either end.
+    g.rotate(-0.34 - Math.PI * 2 * ease((t - 0.08) / 0.76) + 0.16 * beat);
+    g.scale(size, size);
+    g.globalAlpha = 1 - ease((t - 0.79) / 0.21);
+    const edge = light ? '#162a20' : '#d9eace';
+    // Silhouette first, then paint over the joins so the sprite stays legible.
+    for (const border of [1, 0]) {
+      const block = (x, y, w, h, color) =>
+        pixel(x - border, y - border, w + 2 * border, h + 2 * border, border ? edge : color);
+      for (let i = 0; i < 9; i++) {
+        const curl = Math.round(1.8 * Math.sin(i * 0.55 + t * 18));
+        block(2 + i, 5 + curl - Math.max(0, i - 5), 2, 2, i === 8 ? fur.w : fur['#']);
+      }
+      for (const sign of [-1, 1]) {
+        const kick = Math.round(1.4 * beat * sign);
+        block(sign * 6 - 2, 2 + kick, 4, 2, fur['#']);
+        block(sign * 8 - 1, 1 + kick, 2, 2, fur.w);
+        block(sign * 3 - 1, 5, 2, 3 + kick, fur['#']);
+        block(sign * 4 - 1, 7 + kick, 2, 2, fur.w);
+      }
+      kitten.forEach((row, y) => {
+        for (let i = 0; i < row.length;) {
+          let end = i + 1;
+          while (row[end] === row[i]) end++;
+          if (fur[row[i]]) block(i - 8, y - 8, end - i, 1, fur[row[i]]);
+          i = end;
+        }
+      });
+    }
+    g.imageSmoothingEnabled = false;
+    g.drawImage(sprite, -11, -10);
+    g.restore();
+  }
+
+  function drawBurst(g, burst, t, light) {
+    const { width, height, x, y, mobile } = burst;
+    const scale = mobile ? 0.82 : 1;
+    const { cos, sin, round, PI, sqrt, min, max } = Math;
+    g.clearRect(0, 0, width, height);
+    g.save();
+    g.translate(round(x), round(y));
+    const box = (x, y, w, h, color) => {
+      g.fillStyle = color;
+      g.fillRect(round(x - w / 2), round(y - h / 2), w, h);
+    };
+    const spark = (x, y, r, color) => {
+      box(x, y, r * 2 + 1, 2, color);
+      box(x, y, 2, r * 2 + 1, color);
+      box(x, y, 2, 2, '#fffce0');
+    };
+
+    // Stepped pixels in three layers: hot core, orange rim, then drifting smoke.
+    if (t < 0.58) {
+      const puff = (cx, cy, radius, color) => {
+        const r = round(radius / 3);
+        for (let i = -r; i <= r; i++) {
+          const span = round(sqrt(r * r - i * i));
+          box(cx, cy + i * 3, 3 * (span * 2 + 1), 3, color);
+        }
+      };
+      const spread = scale * (1 - (1 - min(1, t / 0.45)) ** 3);
+      g.globalAlpha = 0.65 * (1 - ease((t - 0.18) / 0.4));
+      for (let i = 0; i < 8; i++) {
+        const a = i * PI / 4 + 0.13;
+        const r = spread * (29 + i % 3 * 7);
+        puff(r * cos(a), r * sin(a) - 40 * t, (11 + i % 3 * 3) * scale * (1 - t), light ? '#77908c' : '#819196');
+      }
+      if (t < 0.31) {
+        const grow = scale * (0.42 + 0.58 * ease(t / 0.095));
+        g.globalAlpha = 1 - ease((t - 0.16) / 0.15);
+        // Short, stepped rays shoot out ahead of the expanding cloud.
+        for (let i = 0; i < 9; i++) {
+          const a = i * 2 * PI / 9 + 0.12;
+          const length = grow * (37 + 9 * (i % 3)) * (1 - ease((t - 0.095) / 0.13));
+          for (let j = 0; j < 8; j++) {
+            const d = length * (0.55 + 0.06 * j);
+            const size = 8 - j;
+            box(cos(a) * d, sin(a) * d, size, size, j < 4 ? '#ffb130' : '#fff198');
+          }
+        }
+        const colors = ['#e45727', '#ffad30', '#fff493', '#ffffee'];
+        for (let j = 0; j < colors.length; j++) {
+          const r = grow * (1 - ease((t - 0.11 + 0.025 * j) / 0.19));
+          if (r < 0.06) continue;
+          for (let i = 0; i < 7; i++) {
+            const a = i * PI * 2 / 7;
+            const d = (14 + i % 3 * 3) * r;
+            puff(d * cos(a), d * sin(a), (13 - j * 3) * r, colors[j]);
+          }
+          puff(0, 0, (18 - j * 2) * r, colors[j]);
+        }
+      }
+    }
+    // Fixed directions keep the fragments on continuous paths across frames.
+    const debris = ['#bafb77', '#ffb131', '#c6e0e5', '#ff793b', '#ffe977'];
+    for (let i = 0; i < 27; i++) {
+      const age = t / (0.42 + 0.062 * (i % 7));
+      if (age >= 1) continue;
+      const a = 2.4 * i;
+      const d = scale * (13 + (56 + 17 * (i % 6)) * age * (2 - age));
+      const px = d * cos(a) - 28 * t;
+      const py = d * sin(a) + 210 * t * t;
+      g.globalAlpha = 1 - ease((age - 0.54) / 0.46);
+      if (i % 5 === 0) {
+        g.save();
+        g.translate(px, py);
+        g.rotate(a + t * (i % 2 ? 10 : -8));
+        box(0, 0, 7, 10, '#26373b');
+        box(0, 0, 5, 8, i % 2 ? '#adf171' : '#f4f5ec');
+        box(0, 3, 5, 2, '#73959c');
+        g.restore();
+      } else if (i % 4 === 0) {
+        spark(px, py, 2 + i % 3, debris[i % 5]);
+      } else {
+        const size = round(2 + (1 - age) * (i % 4 + 1));
+        box(px, py, size, size, debris[i % 5]);
+      }
+    }
+
+    // Derive the vertical impulse from the headroom at the point of impact.
+    const rise = min(108 * scale, max(0, y - 33));
+    const drop = min(200 * scale, height - y + 32);
+    const fall = sqrt(rise) + sqrt(drop);
+    const range = min(x - 32, 236 * scale);
+    const catX = u => -range * u * (1.38 - 0.38 * u);
+    const catY = u => (fall * u - sqrt(rise)) ** 2 - rise;
+    const u = min(1, t / burstDuration);
+    for (let i = 1; i <= 5; i++) {
+      const back = u - i * 0.055;
+      if (back < 0) continue;
+      g.globalAlpha = (1 - i / 6) * (1 - ease((u - 0.76) / 0.24));
+      spark(catX(back), catY(back) + 6 * sin(i * 5), 4 - round(i / 2), light ? '#52852e' : '#c8fb83');
+    }
+    g.translate(round(catX(u)), round(catY(u)));
+    drawKitten(g, burst.sprite, u, mobile, light);
+    g.restore();
   }
 
   // elapsed = seconds since the control became visible; opening counts from the first tap.
@@ -245,6 +416,7 @@
   const flightEnd = 1.74;
   let expandedAt = null;
   let flight = null;
+  let burst = null;
   let shownAt = 0;
   let frame = 0;
   let fadeTimer = 0;
@@ -291,7 +463,7 @@
   function wake() {
     clearTimeout(fadeTimer);
     button.classList.remove("reading");
-    if (!flight && !hovered && !button.hidden && !button.matches(":focus-visible")) {
+    if (!flight && !burst && !hovered && !button.hidden && !button.matches(":focus-visible")) {
       fadeTimer = setTimeout(() => {
         button.classList.add("reading");
         invalidate();
@@ -300,15 +472,20 @@
     invalidate();
   }
 
-  function measure() {
-    // The open button translates horizontally. Use its untransformed edge
-    // for drawing so a resize never applies that offset twice.
-    const rect = button.getBoundingClientRect();
+  function sizeCanvas() {
     const area = canvas.getBoundingClientRect();
     const scale = Math.min(window.devicePixelRatio || 1, 3);
     canvas.width = Math.round(area.width * scale);
     canvas.height = Math.round(area.height * scale);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    return area;
+  }
+
+  function measure() {
+    // The open button translates horizontally. Use its untransformed edge
+    // for drawing so a resize never applies that offset twice.
+    const rect = button.getBoundingClientRect();
+    const area = sizeCanvas();
     geometry = {
       width: area.width, height: area.height, top: header.offsetHeight,
       right: button.offsetLeft + rect.width - area.left, x: rect.left + rect.width / 2 - area.left,
@@ -331,6 +508,16 @@
 
   function draw(now) {
     frame = 0;
+    // User scrolling can cross the launch threshold while the cat is airborne.
+    if (burst) {
+      const age = Math.max(0, (now - burst.start) / 1000);
+      if (age < burstDuration) {
+        drawBurst(ctx, burst, age, root.dataset.theme === "light");
+        invalidate();
+        return;
+      }
+      clearBurst();
+    }
     if (flight) {
       const t = (now - flight.start) / 1000;
       if (t >= scrollStart && !flight.arrived) {
@@ -366,10 +553,10 @@
     ctx.clearRect(0, 0, width, height);
     if (mobile.matches && !flight) {
       drawEdgeDock(ctx, right, y, top, clock, elapsed, opening, light, innerWidth <= 360 ? 14 : 18);
-    } else if (mobile.matches) {
-      pilot(ctx, right - 34, y, top, true, light, clock, flying);
+    } else if (flight) {
+      flight.point = pilot(ctx, mobile.matches ? right - 34 : x, y, top, mobile.matches, light, clock, flying);
     } else {
-      pilot(ctx, x, y, top, false, light, clock, flying, Math.min(1, elapsed / 0.19), +hovered);
+      pilot(ctx, x, y, top, false, light, clock, -1, Math.min(1, elapsed / 0.19), +hovered);
     }
     // Once dimmed, leave the pixels alone until the reader interacts again.
     const animateIdle = !reduced.matches && !contrast.matches &&
@@ -389,18 +576,51 @@
     }
   }
 
+  function clearBurst() {
+    burst = null;
+    canvas.classList.remove("bursting");
+    needsLayout = true;
+  }
+
+  function cancelMotion() {
+    closeDock();
+    if (burst) clearBurst();
+    flight = null;
+    checkLinks = true;
+    wake();
+  }
+
   function interrupt() {
     closeDock();
     if (!flight) return;
+    const { point, arrived } = flight;
     flight = null;
     checkLinks = true;
+    // Use the last painted frame, not the scroll position after the gesture.
+    const x = point?.x ?? (mobile.matches ? geometry.right - 34 : geometry.x);
+    const y = point?.y ?? geometry.y;
+    if (!arrived && y >= geometry.top - 12 && !reduced.matches && !contrast.matches) {
+      button.hidden = true;
+      hovered = false;
+      canvas.classList.add("bursting");
+      const { width, height } = sizeCanvas();
+      const sprite = document.createElement("canvas");
+      sprite.width = 24;
+      sprite.height = 22;
+      burst = {
+        sprite,
+        start: performance.now(), mobile: mobile.matches,
+        width, height, x: width - geometry.width + x, y
+      };
+    }
     wake();
   }
 
   button.addEventListener("click", event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if (flight) return;
+    if (burst) return;
+    if (flight) return interrupt();
     if (mobile.matches && expandedAt === null) {
       expandedAt = performance.now();
       syncControl();
@@ -425,7 +645,7 @@
   for (const type of ["focus", "pointerdown"]) button.addEventListener(type, wake);
   button.addEventListener("blur", () => { closeDock(); wake(); });
   window.addEventListener("scroll", () => {
-    if (flight) return;
+    if (flight || burst) return;
     closeDock();
     checkLinks = true;
     if (button.hidden) invalidate();
@@ -433,28 +653,28 @@
   }, { passive: true });
 
   // Never fight a reader who changes direction or uses another control.
-  window.addEventListener("wheel", interrupt, { passive: true });
+  window.addEventListener("wheel", interrupt, { passive: true, capture: true });
   window.addEventListener("pointerdown", e => {
-    if (!button.contains(e.target)) interrupt();
-  }, { passive: true });
+    if (flight || !button.contains(e.target)) interrupt();
+  }, { passive: true, capture: true });
   window.addEventListener("keydown", e => {
     if (e.target === button && (e.key === "Enter" || (mobile.matches && e.key === " "))) {
       if (e.repeat || e.key === " ") e.preventDefault();
       if (!e.repeat && e.key === " ") button.click();
       return;
     }
-    interrupt();
+    if (flight || expandedAt !== null) cancelMotion();
   });
   window.addEventListener("resize", () => { needsLayout = true; invalidate(); });
   for (const query of [mobile, reduced, contrast]) {
-    query.addEventListener("change", () => { interrupt(); syncControl(); needsLayout = true; wake(); });
+    query.addEventListener("change", () => { cancelMotion(); syncControl(); needsLayout = true; });
   }
-  window.addEventListener("pagehide", interrupt);
+  window.addEventListener("pagehide", cancelMotion);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       cancelAnimationFrame(frame);
       frame = 0;
-      interrupt();
+      cancelMotion();
     } else wake();
   });
   new MutationObserver(invalidate).observe(root, { attributes: true, attributeFilter: ["data-theme"] });

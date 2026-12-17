@@ -13,7 +13,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .back-top.rocket:focus-visible { outline-offset: -2px; }
-.rocket svg, .back-top.rocket[hidden], .rocket[hidden] + .rocket-path { display: none; }
+.rocket svg, .back-top.rocket[hidden], .rocket[hidden] + .rocket-path:not(.bursting) { display: none; }
 .rocket-path {
   position: fixed;
   z-index: 31;
@@ -24,6 +24,11 @@
   pointer-events: none;
   user-select: none;
   transition: opacity 100ms ease-out;
+}
+/* Only the ejected pilot needs space outside the narrow launch track. */
+.rocket-path.bursting {
+  width: min(100%, 360px);
+  z-index: 41;
 }
 .rocket.reading:not(:focus-visible, :active) + .rocket-path {
   opacity: .6;
