@@ -158,7 +158,8 @@
     const art = sprite.getContext("2d");
     art.clearRect(0, 0, sprite.width, sprite.height);
     const beat = Math.sin(t * 23);
-    const size = (mobile ? 1.64 : 2.03) * (0.45 + 0.55 * ease(t / 0.12)) * (1 - 0.65 * ease((t - 0.8) / 0.2));
+    const pixelSize = mobile ? 1.64 * 0.80 : 2.03 * 0.75;
+    const size = pixelSize * (0.45 + 0.55 * ease(t / 0.12)) * (1 - 0.65 * ease((t - 0.8) / 0.2));
     const pixel = (x, y, w, h, color) => {
       art.fillStyle = color;
       art.fillRect(x + 11, y + 10, w, h);
